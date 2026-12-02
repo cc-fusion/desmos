@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Document</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 2rem;
+    }
+  </style>
+</head>
+
+<body>
+  <button id="train">Train</button><br><br>
+  <input id="iterationsInput" value="1"><button id="trainAsync">Train (async)</button><br><br>
+  <input id="testString"><button id="runModel">Run model</button><br><br>
+  
+  <pre id="log"></pre>
+  <script>
+    function log() {
+      document.getElementById("log").innerText = [...arguments].join("\t") + "\n" + document.getElementById("log").innerText
+    }
+    addEventListener("error", (e) => {
+      log(e.message)
+    })
+  </script>
+  <script>
+    let vocabRaw
+    let trainingDataRaw
+    
+    let CONFIG = {
+      embedding_dim: 8,
+      window_size: 3,
+      num_filters: 16,
+      learning_rate: 0.05,
+      layer_sizes: [8,6,4,2,1]
+    }
+
+    let vocabMap = {}
+    let vocabLength
+    let trainingData = []
+    let model
+
+    function sigmoid(x) {
+      return 1 / (1 + Math.exp(-x))
+    }
+    function sigmoidDerivative(x) {
+      let s = sigmoid(x)
+      return s*(1-s)
+    }
+
+    async function fetchData() {
+      try {
+        vocabRaw = await (await fetch("https://raw.githubusercontent.com/cc-fusion/desmos/refs/heads/main/neural-network/sentiment-analysis/vocab-1000.json")).json() // ["word", "word", ....]
+        trainingDataRaw = await (await fetch("https://raw.githubusercontent.com/cc-fusion/desmos/refs/heads/main/neural-network/sentiment-analysis/filtered_margin_0.99_vocab.json")).json() // [{"text": text, "label": positive/negative/neutral/other}]
+        start()
+      } catch(e) {
+        log(e)
+      }
+    }
+
+    class Vector {
+      constructor(input) {
+        if (typeof input == "number") {
+          this.values = (new Array(input)).fill(0)
+        } else {
+          this.values = input
+        }
+      }
+      static initRandom(length, min=-1, max=1) {
+        let array = Array.from({length:length}, ()=>Math.random()*(max-min)+min)
+        return new Vector(array)
+      }
+      get length() {return this.values.length}
+
+      add(otherVector) {
+        if (otherVector.length != this.length) throw "Cannot add vectors of different length"
+        for (let i = 0; i < this.length; i++) this.values[i] += otherVector.values[i]
+        return this
+      }
+      dot(otherVector) {
+        if (otherVector.length != this.length) throw "Cannot take dot product of vectors of different length"
+        let sum = 0
+        for (let i = 0; i < this.length; i++) sum += this.values[i] * otherVector.values[i]
+        return sum
+      }
+      multiplyScalar(scalar) {
+        for (let i = 0; i < this.length; i++) this.values[i] *= scalar
+        return this
+      }
+      copy() {return new Vector([...this.values])}
+    }
+    class Model {
+      constructor() {
+        this.embeddings = {}
+        this.filters = []
+        this.layers = []
+        this.init()
+      }
+      init() {
+        // init embeddings
+        this.embeddings.pad = new Vector(CONFIG.embedding_dim)
+        for (let i = 0; i < vocabLength; i++) {
+          this.embeddings[i] = Vector.initRandom(CONFIG.embedding_dim)
+        }
+
+        // init filters
+        for (let i = 0; i < CONFIG.num_filters; i++) {
+          let filter = {weights: [], bias: 0}
+          this.filters.push(filter)
+          for (let j = 0; j < CONFIG.window_size; j++) {
+            filter.weights.push(Vector.initRandom(CONFIG.embedding_dim))
+          }
+        }
+
+        // init model weights
+        let prevLayerSize = CONFIG.num_filters
+        for (let layerSize of CONFIG.layer_sizes) {
+          let layer = []
+          this.layers.push(layer)
+          for (let j = 0; j < layerSize; j++) {
+            let neuron = {
+              weights: Vector.initRandom(prevLayerSize),
+              bias: 0,
+            }
+            layer.push(neuron)
+          }
+          prevLayerSize = layerSize
+        }
+      }
+      tokenize(string) {
+        let split = string.toLowerCase().trim().split(" ")
+        let result = []
+        for (let word of split) {
+          if (!(word in vocabMap)) throw "ERROR: Word \"" + word + "\" not in vocab"
+          let wordID = vocabMap[word]
+          result.push(this.embeddings[wordID])
+        }
+        while (result.length < CONFIG.window_size) result.push(this.embeddings.pad)
+        return result
+      }
+      runFilter(filter, input) {
+        let max = -1/0
+        for (let windowStart = 0; windowStart <= input.length - CONFIG.window_size; windowStart++) {
+          let value = 0
+          for (let i = 0; i < CONFIG.window_size; i++) {
+            value += filter.weights[i].dot(input[windowStart + i])
+          }
+          max = Math.max(max, value)
+        }
+        return sigmoid(max + filter.bias)
+      }
+      forwards(input) {
+        if (typeof input == "string") {
+          input = this.tokenize(input)
+        }
+
+        // run filters (and set to layer 1 as prevLayer)
+        let prevLayer = []
+        for (let filter of this.filters) prevLayer.push(this.runFilter(filter, input))
+
+        // run neural network 
+        for (let layer of this.layers) {
+          let currentLayer = []
+          for (let neuron of layer) {
+            let activation = 0
+            for (let i = 0; i < neuron.weights.length; i++) {
+              activation += neuron.weights.values[i] * prevLayer[i]
+            }
+            activation = sigmoid(activation + neuron.bias)
+            currentLayer.push(activation)
+          }
+          prevLayer = currentLayer
+        }
+
+        return prevLayer[0]
+      }
+      train(input, expected) {
+        if (typeof input == "string") {
+          input = this.tokenize(input)
+        }
+
+        // run filters (and set to layer 1 as prevLayer)
+        let prevLayer = []
+        for (let filter of this.filters) prevLayer.push(this.runFilter(filter, input))
+
+        // run neural network 
+        let activations = []
+        for (let layer of this.layers) {
+          activations.push(prevLayer)
+          let currentLayer = []
+          for (let neuron of layer) {
+            let activation = 0
+            for (let i = 0; i < neuron.weights.length; i++) {
+              activation += neuron.weights.values[i] * prevLayer[i]
+            }
+            activation = sigmoid(activation + neuron.bias)
+            currentLayer.push(activation)
+          }
+          prevLayer = currentLayer
+        }
+
+        let prediction = prevLayer[0]
+        let error = prediction - expected
+        let prevError = [error]
+        for (let x = this.layers.length - 1; x >= 1; x--) {
+          let layer = this.layers[x]
+          let prevLayer = this.layers[x-1]
+          let currentError = []
+          for (let y1 = 0; y1 < layer.length; y1++) {
+            let neuron = layer[y1]
+            let error = 0
+            for (let k = 0; k < prevError.length; k++) {
+              error += prevError[k] * neuron.weights[k]
+            }
+            error *= sigmoidDerivative(activations[x][y1])
+            currentError.push(error)
+
+            for (let y2 = 0; y2 < prevLayer.length; y2++) {
+              neuron.weights[y2] -= CONFIG.learning_rate * activations[x-1][y2] * error
+            }
+          }
+          prevError = currentError
+        }
+
+      }
+    }
+
+    function initData() {
+      //vocabRaw.push("<PAD>")
+      vocabLength = vocabRaw.length
+      for (let i = 0; i < vocabLength; i++) {
+        vocabMap[vocabRaw[i]] = i
+      }
+
+      trainingData = []
+      for (let data of trainingDataRaw) {
+        if (data.label == "positive" || data.label == "negative") {
+          trainingData.push({
+            "input": data.text,
+            "expected": data.label == "positive" ? 1 : 0
+          })
+        }
+      }
+    }
+
+    function start() {
+      initData()
+      model = new Model()
+    }
+    function train() {
+      for (let data of trainingData) {
+        model.train(data.input, data.expected)
+      }
+    }
+    function asyncTrain(iterations, callback) {
+      return new Promise((res) => {
+        let i = 0
+        let interval = setInterval(() => {
+          let errorAvg = 0
+          for (let x = 0; x < iterations; x++) {
+            if (i >= trainingData.length) {
+              res()
+              clearInterval(interval)
+              callback(i, errorAvg/x, true)
+              return
+            }
+            let data = trainingData[i]
+            errorAvg += model.train(data.input, data.expected)
+            i++
+          }
+          callback(i, errorAvg/iterations, false)
+        })
+      })
+    }
+    
+    fetchData()
+
+    document.getElementById("train").addEventListener("click", train)
+    document.getElementById("trainAsync").addEventListener("click", () => {
+      asyncTrain(parseInt(document.getElementById("iterationsInput").value), (i, error, done) => {
+        if (done) {
+          log("Completed training pass")
+        } else {
+          log(`Training in progress: ${i}/${trainingData.length} (${Math.floor(i/trainingData.length*100*10)/10}% done). ${Math.floor(error*100)/100} average error`)
+        }
+      })
+    })
+    document.getElementById("runModel").addEventListener("click", (e) => {
+      let input = document.getElementById("testString").value
+      let result = model.forwards(input)
+      let resultInWords = result < 0.5 ? `${(0.5-result)*2*100}% negative` : `${(result-0.5)*2*100}% positive`
+      log(`${input}: ${result} (${resultInWords})`)
+    })
+  </script>
+</body>
+
+</html>
