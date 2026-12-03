@@ -15,7 +15,7 @@
 <body>
   <button id="train">Train</button><br><br>
   <input id="iterationsInput" value="1000"><button id="trainAsync">Train (async)</button><br><br>
-  <input id="testString"><button id="runModel">Run model</button><br><br>
+  <input id="testString" value="i am happy"><button id="runModel">Run model</button><br><br>
   
   <pre id="log"></pre>
   <script>
@@ -212,16 +212,21 @@
             let errorSum = 0
             let currentNeuron = currentLayer[y]
             for (let k = 0; k < prevError.length; k++) {
-              let prevNeuron = currentLayer[k]
+              let prevNeuron = this.layers[x+1][k]
               errorSum += prevError[k] * prevNeuron.weights.values[y]
             }
-            currentError.push(errorSum * sigmoidDerivative(activations[x][y]))
-            for (let k = 0; k < CONFIG.layer_sizes[x+1]; k++) {
-              currentNeuron.weights.values[k] -= CONFIG.learning_rate * prevError[k] * activations[x][y]
+            currentError.push(errorSum * activations[x][y]* (1 - activations[x][y]))
+            for (let k = 0; k < prevError.length; k++) {
+              let prevNeuron = this.layers[x+1][k]
+              prevNeuron.weights.values[k] -= CONFIG.learning_rate * prevError[k] * activations[x][y]
             }
           }
           prevError = currentError
         }
+
+        // update filters and embeddings
+
+
         return error
       }
     }
