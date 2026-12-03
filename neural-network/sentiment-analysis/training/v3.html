@@ -14,7 +14,7 @@
 
 <body>
   <button id="train">Train</button><br><br>
-  <input id="iterationsInput" value="1"><button id="trainAsync">Train (async)</button><br><br>
+  <input id="iterationsInput" value="1000"><button id="trainAsync">Train (async)</button><br><br>
   <input id="testString"><button id="runModel">Run model</button><br><br>
   
   <pre id="log"></pre>
@@ -252,6 +252,7 @@
       for (let data of trainingData) {
         model.train(data.input, data.expected)
       }
+      log(`Completed training pass: ${trainingData.length}/${trainingData.length} (100% done)`)
     }
     function asyncTrain(iterations, callback) {
       return new Promise((res) => {
@@ -280,7 +281,7 @@
     document.getElementById("trainAsync").addEventListener("click", () => {
       asyncTrain(parseInt(document.getElementById("iterationsInput").value), (i, error, done) => {
         if (done) {
-          log("Completed training pass")
+          log(`Completed training pass: ${i}/${trainingData.length} (100% done)`)
         } else {
           log(`Training in progress: ${i}/${trainingData.length} (${Math.floor(i/trainingData.length*100*10)/10}% done). ${Math.floor(error*100)/100} average error`)
         }
