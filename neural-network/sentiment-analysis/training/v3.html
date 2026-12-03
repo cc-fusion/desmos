@@ -205,26 +205,24 @@
         let prediction = prevLayer[0]
         let error = prediction - expected
         let prevError = [error]
-        for (let x = this.layers.length - 1; x >= 1; x--) {
-          let layer = this.layers[x]
-          let prevLayer = this.layers[x-1]
+        for (let x = CONFIG.layer_sizes.length-2; x >= 0; x--) {
           let currentError = []
-          for (let y1 = 0; y1 < layer.length; y1++) {
-            let neuron = layer[y1]
-            let error = 0
+          let currentLayer = this.layers[x]
+          for (let y = 0; y < currentLayer.length; y++) {
+            let errorSum = 0
+            let currentNeuron = currentLayer[y]
             for (let k = 0; k < prevError.length; k++) {
-              error += prevError[k] * neuron.weights[k]
+              let prevNeuron = currentLayer[k]
+              errorSum += prevError[k] * prevNeuron.weights.values[y]
             }
-            error *= sigmoidDerivative(activations[x][y1])
-            currentError.push(error)
-
-            for (let y2 = 0; y2 < prevLayer.length; y2++) {
-              neuron.weights[y2] -= CONFIG.learning_rate * activations[x-1][y2] * error
+            currentError.push(errorSum * sigmoidDerivative(activations[x][y]))
+            for (let k = 0; k < CONFIG.layer_sizes[x+1]; k++) {
+              currentNeuron.weights.values[k] -= CONFIG.learning_rate * prevError[k] * activations[x][y]
             }
           }
           prevError = currentError
         }
-
+        return error
       }
     }
 
