@@ -567,15 +567,19 @@
             <label for="speed">Speed</label>
             <input type="number" id="speed" value="1.0" step="0.1" min="0.1" />
           </div>
+          <div class="control-group">
+            <label for="gridSize">Grid Size</label>
+            <input type="number" id="gridSize" value="5" min="1" max="50" step="1" />
+          </div>
+          <div class="control-group">
+            <label for="fontSize">Font Size</label>
+            <input type="number" id="fontSize" value="96" min="12" max="300" step="4" />
+          </div>
         </div>
         <div class="header-toggles-row">
           <label class="checkbox-group">
             <input type="checkbox" id="showGrid" checked />
             Show grid
-          </label>
-          <label class="checkbox-group">
-            <input type="checkbox" id="snapWhole" />
-            Snap to whole number
           </label>
           <label class="checkbox-group">
             <input type="checkbox" id="onlyCurrentRange" />
@@ -608,8 +612,9 @@
   <script>
     const endTimeInput = document.getElementById('endTime');
     const speedInput = document.getElementById('speed');
+    const gridSizeInput = document.getElementById('gridSize');
+    const fontSizeInput = document.getElementById('fontSize');
     const showGridCheckbox = document.getElementById('showGrid');
-    const snapWholeCheckbox = document.getElementById('snapWhole');
     const onlyCurrentRangeCheckbox = document.getElementById('onlyCurrentRange');
     const canvas = document.getElementById('animationCanvas');
     const ctx = canvas.getContext('2d');
@@ -664,6 +669,19 @@
         ]
       }
     ];
+
+    /* --- Grid & Font Helpers --- */
+    function getGridSize() {
+      return Math.min(50, Math.max(1, Math.round(Number(gridSizeInput.value) || 5)));
+    }
+
+    function getFontSize() {
+      return Math.min(300, Math.max(12, Number(fontSizeInput.value) || 96));
+    }
+
+    function getUnitScale() {
+      return canvas.width / (getGridSize() * 2);
+    }
 
     /* --- Selection Management (Single Open Dropdown = Selected Point) --- */
     function selectPoint(idx, options = {}) {
@@ -834,50 +852,56 @@
 
     /* --- Canvas Rendering --- */
     function worldToCanvas(wx, wy) {
+      const unit = getUnitScale();
       return {
-        cx: canvas.width / 2 + wx * (canvas.width / 10),
-        cy: canvas.height / 2 - wy * (canvas.height / 10)
+        cx: canvas.width / 2 + wx * unit,
+        cy: canvas.height / 2 - wy * unit
       };
     }
 
     function canvasToWorld(cx, cy) {
+      const unit = getUnitScale();
       return {
-        wx: (cx - canvas.width / 2) / (canvas.width / 10),
-        wy: (canvas.height / 2 - cy) / (canvas.height / 10)
+        wx: (cx - canvas.width / 2) / unit,
+        wy: (canvas.height / 2 - cy) / unit
       };
     }
 
     function drawGrid() {
       if (!showGridCheckbox.checked) return;
 
-      const unit = canvas.width / 10;
+      const gridSize = getGridSize();
+      const unit = getUnitScale();
       const halfW = canvas.width / 2;
       const halfH = canvas.height / 2;
+      const labelStep = Math.max(1, Math.ceil(gridSize / 10));
 
       ctx.save();
 
-      // Minor grid lines (every 0.5 units)
-      ctx.strokeStyle = '#f1f5f9';
-      ctx.lineWidth = 2;
-      for (let i = -5; i <= 5; i += 0.5) {
-        if (Number.isInteger(i)) continue;
-        const px = halfW + i * unit;
-        const py = halfH - i * unit;
-        ctx.beginPath();
-        ctx.moveTo(px, 0);
-        ctx.lineTo(px, canvas.height);
-        ctx.stroke();
+      // Minor grid lines (every 0.5 units when grid size is compact)
+      if (gridSize <= 12) {
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 2;
+        for (let i = -gridSize; i <= gridSize; i += 0.5) {
+          if (Number.isInteger(i)) continue;
+          const px = halfW + i * unit;
+          const py = halfH - i * unit;
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, canvas.height);
+          ctx.stroke();
 
-        ctx.beginPath();
-        ctx.moveTo(0, py);
-        ctx.lineTo(canvas.width, py);
-        ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(canvas.width, py);
+          ctx.stroke();
+        }
       }
 
       // Major integer grid lines
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 3;
-      for (let i = -5; i <= 5; i++) {
+      for (let i = -Math.floor(gridSize); i <= Math.floor(gridSize); i++) {
         if (i === 0) continue;
         const px = halfW + i * unit;
         const py = halfH - i * unit;
@@ -910,14 +934,14 @@
       ctx.font = '32px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      for (let i = -4; i <= 4; i++) {
+      for (let i = -Math.floor(gridSize / labelStep) * labelStep; i <= gridSize; i += labelStep) {
         if (i === 0) continue;
         ctx.fillText(String(i), halfW + i * unit, halfH + 14);
       }
 
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      for (let i = -4; i <= 4; i++) {
+      for (let i = -Math.floor(gridSize / labelStep) * labelStep; i <= gridSize; i += labelStep) {
         if (i === 0) continue;
         ctx.fillText(String(i), halfW - 14, halfH - i * unit);
       }
@@ -997,6 +1021,10 @@
       // 2. Render movement endpoints BELOW the points
       drawSelectedEndpointHandles();
 
+      const baseFontSize = getFontSize();
+      const apparentScale = 5 / getGridSize();
+      const renderedFontSize = Math.max(10, baseFontSize * apparentScale);
+
       // 3. Render all points on top of movement endpoints
       const renderOrder = points
         .map((pt, idx) => ({ pt, idx }))
@@ -1006,6 +1034,7 @@
         const isSelected = idx === selectedPointIdx;
         const state = evaluatePointAtTime(pt, currentTime);
         const { cx, cy } = worldToCanvas(state.x, state.y);
+        const ringRadius = Math.max(24, renderedFontSize * 0.62);
 
         // Ghost outline when faded out
         if (state.opacity < 0.15) {
@@ -1014,7 +1043,7 @@
           ctx.lineWidth = isSelected ? 6 : 4;
           ctx.setLineDash([10, 10]);
           ctx.beginPath();
-          ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+          ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
@@ -1026,23 +1055,23 @@
         if (isSelected) {
           ctx.fillStyle = 'rgba(37, 99, 235, 0.14)';
           ctx.beginPath();
-          ctx.arc(cx, cy, 66, 0, Math.PI * 2);
+          ctx.arc(cx, cy, ringRadius + 10, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.strokeStyle = '#2563eb';
           ctx.lineWidth = 7;
           ctx.beginPath();
-          ctx.arc(cx, cy, 66, 0, Math.PI * 2);
+          ctx.arc(cx, cy, ringRadius + 10, 0, Math.PI * 2);
           ctx.stroke();
         } else {
           ctx.fillStyle = 'rgba(100, 116, 139, 0.08)';
           ctx.beginPath();
-          ctx.arc(cx, cy, 54, 0, Math.PI * 2);
+          ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Point text label
-        ctx.font = 'bold 96px Arial, sans-serif';
+        ctx.font = `bold ${renderedFontSize}px Arial, sans-serif`;
         ctx.fillStyle = isSelected ? '#1d4ed8' : '#0f172a';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1080,13 +1109,14 @@
     }
 
     function hitTestPoint(cx, cy) {
-      const hitRadius = 85;
+      const apparentFontSize = Math.max(10, getFontSize() * (5 / getGridSize()));
+      const hitRadius = Math.max(40, apparentFontSize * 0.85);
       const indices = points.map((_, i) => i).reverse();
       if (selectedPointIdx !== null) {
         const pos = indices.indexOf(selectedPointIdx);
         if (pos > -1) {
           indices.splice(pos, 1);
-          indices.unshift(selectedPointIdx);
+          indices.push(selectedPointIdx); // Check unselected points first
         }
       }
 
@@ -1100,10 +1130,18 @@
       return null;
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
+        canvas.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
       const { cx, cy } = getPointerCanvasCoords(e);
 
-      // 1. Even though endpoints render below points, hit-test them first so they remain draggable when overlapped
+      // 1. Check points first so clicking an overlapped point selects it instead of dragging a handle
+      const hitPtIdx = hitTestPoint(cx, cy);
+      if (hitPtIdx !== null && hitPtIdx !== selectedPointIdx) {
+        selectPoint(hitPtIdx, { scrollIntoView: true });
+        return;
+      }
+
+      // 2. Check handles of the currently selected point (allows dragging a handle directly under the selected point itself)
       const hitHandle = hitTestSelectedHandles(cx, cy);
       if (hitHandle && selectedPointIdx !== null) {
         if (isPlaying) stopPlayback();
@@ -1118,36 +1156,37 @@
         return;
       }
 
-      // 2. Clicking a point selects it (dragging the point itself has no movement behavior)
-      const hitPtIdx = hitTestPoint(cx, cy);
+      // 3. Re-select/scroll if clicking the already-selected point with no handle under it, or deselect on empty space
       if (hitPtIdx !== null) {
         selectPoint(hitPtIdx, { scrollIntoView: true });
+      } else if (selectedPointIdx !== null) {
+        selectPoint(null);
       }
     });
 
     canvas.addEventListener('pointermove', (e) => {
       const { cx, cy } = getPointerCanvasCoords(e);
       const { wx, wy } = canvasToWorld(cx, cy);
+      const gridSize = getGridSize();
 
-      const roundCoord = (v) => {
-        if (snapWholeCheckbox.checked) return Math.round(v);
-        return Math.round(v * 10) / 10;
-      };
+      const roundCoord = (v) => Math.round(v * 10) / 10;
 
-      const rx = Math.max(-5, Math.min(5, roundCoord(wx)));
-      const ry = Math.max(-5, Math.min(5, roundCoord(wy)));
+      const rx = Math.max(-gridSize, Math.min(gridSize, roundCoord(wx)));
+      const ry = Math.max(-gridSize, Math.min(gridSize, roundCoord(wy)));
       coordsHint.textContent = `Cursor: (${rx.toFixed(1)}, ${ry.toFixed(1)})`;
 
-      if (!activeHandleDrag) {
-        const hoverHandle = hitTestSelectedHandles(cx, cy);
-        if (hoverHandle) {
+            if (!activeHandleDrag) {
+        const hoverPt = hitTestPoint(cx, cy);
+        if (hoverPt !== null && hoverPt !== selectedPointIdx) {
+          canvas.style.cursor = 'pointer';
+        } else if (hitTestSelectedHandles(cx, cy)) {
           canvas.style.cursor = 'grab';
         } else {
-          const hoverPt = hitTestPoint(cx, cy);
           canvas.style.cursor = hoverPt !== null ? 'pointer' : 'default';
         }
         return;
       }
+
 
       const pt = points[activeHandleDrag.pointIdx];
       if (!pt) return;
@@ -1182,9 +1221,25 @@
     canvas.addEventListener('pointercancel', endCanvasDrag);
     canvas.addEventListener('pointerleave', () => {
       if (activeHandleDrag === null) {
-        coordsHint.innerHTML = 'Grid: [-5, 5] &times; [-5, 5]';
+        const g = getGridSize();
+        coordsHint.innerHTML = `Grid: [-${g}, ${g}] &times; [-${g}, ${g}]`;
       }
     });
+
+    // Deselect when clicking anything outside a point card or canvas point/handle
+        // Deselect only when clicking outside the canvas, timeline bar, and editor sidebar
+    document.addEventListener('pointerdown', (e) => {
+      if (selectedPointIdx === null) return;
+      if (
+        e.target.closest('.editor-sidebar') ||
+        e.target.closest('.timeline-bar') ||
+        e.target.closest('#animationCanvas')
+      ) {
+        return;
+      }
+      selectPoint(null);
+    });
+
 
     /* --- Timeline & Playback Controls --- */
     function getEndTime() {
@@ -1200,12 +1255,10 @@
     function updateTimelineUI() {
       const end = getEndTime();
       timeSlider.max = end;
-      timeSlider.step = snapWholeCheckbox.checked ? '1' : '0.01';
+      timeSlider.step = '0.01';
       timeSlider.value = currentTime;
 
-      const formatted = snapWholeCheckbox.checked
-        ? `${Math.round(currentTime)} / ${end}`
-        : `${currentTime.toFixed(2)} / ${end}`;
+      const formatted = `${currentTime.toFixed(2)} / ${end}`;
       timeReadout.textContent = formatted;
       canvasTimeBadge.textContent = `Time: ${formatted}`;
 
@@ -1317,17 +1370,7 @@
     timeSlider.addEventListener('input', (e) => {
       if (isPlaying) stopPlayback();
       let val = parseFloat(e.target.value);
-      if (snapWholeCheckbox.checked) {
-        val = Math.round(val);
-      }
       currentTime = Math.min(getEndTime(), Math.max(0, val));
-      updateTimelineUI();
-    });
-
-    snapWholeCheckbox.addEventListener('change', () => {
-      if (snapWholeCheckbox.checked) {
-        currentTime = Math.round(currentTime);
-      }
       updateTimelineUI();
     });
 
@@ -1336,6 +1379,18 @@
     });
 
     showGridCheckbox.addEventListener('change', () => {
+      renderCanvas();
+      updateExportCode();
+    });
+
+    gridSizeInput.addEventListener('input', () => {
+      const g = getGridSize();
+      coordsHint.innerHTML = `Grid: [-${g}, ${g}] &times; [-${g}, ${g}]`;
+      renderCanvas();
+      updateExportCode();
+    });
+
+    fontSizeInput.addEventListener('input', () => {
       renderCanvas();
       updateExportCode();
     });
@@ -1451,7 +1506,7 @@
               <div class="control-group">
                 <label>Opacity</label>
                 <select data-p="${pIdx}" data-s="${sIdx}" data-field="opacityEffect">
-                  <option value="none" ${seg.opacityEffect === 'none' ? 'selected' : ''}>none</option>
+                  <option value="none" ${seg.opacityEffect === 'none' ? 'selected' : ''}>no change</option>
                   <option value="fade in" ${seg.opacityEffect === 'fade in' ? 'selected' : ''}>fade in</option>
                   <option value="fade out" ${seg.opacityEffect === 'fade out' ? 'selected' : ''}>fade out</option>
                 </select>
@@ -1560,9 +1615,14 @@
     function generateStandaloneJS() {
       const end = getEndTime();
       const speed = Math.max(0.01, parseFloat(speedInput.value) || 1);
+      const gridSize = getGridSize();
+      const fontSize = getFontSize();
+      const apparentFontSize = Math.max(10, fontSize * (5 / gridSize));
 
       return `const endTime = ${end};
 const speed = ${speed};
+const gridSize = ${gridSize};
+const fontSize = ${apparentFontSize};
 const pointConfigs = ${JSON.stringify(points, null, 2)};
 
 function createSwapPosition(B, A, h) {
@@ -1617,8 +1677,12 @@ class Point {
   }
   draw(ctx, canvas, t) {
     const { x, y, opacity } = this.evaluate(t);
+    const unit = canvas.width / (gridSize * 2);
     ctx.globalAlpha = opacity;
-    ctx.fillText(this.text, canvas.width / 2 + x * canvas.width / 10, canvas.height / 2 - y * canvas.height / 10);
+    ctx.font = \`bold \${fontSize}px Arial, sans-serif\`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(this.text, canvas.width / 2 + x * unit, canvas.height / 2 - y * unit);
     ctx.globalAlpha = 1;
   }
 }
@@ -1634,6 +1698,8 @@ const points = pointConfigs.map(cfg => new Point(cfg));`;
       const payload = {
         endTime: getEndTime(),
         speed: Number(speedInput.value),
+        gridSize: getGridSize(),
+        fontSize: getFontSize(),
         showGrid: showGridCheckbox.checked,
         points
       };
