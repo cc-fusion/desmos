@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animation Editor</title>
+  <style>
+    :root {
+      --bg-app: #f3f4f6;
+      --bg-sidebar: #ffffff;
+      --bg-card: #f9fafb;
+      --bg-subcard: #ffffff;
+      --bg-input: #ffffff;
+      --border: #d1d5db;
+      --border-subtle: #e5e7eb;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app-layout {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Left Column: Canvas + Bottom Timeline Bar */
+    .left-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .canvas-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      background-color: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .canvas-stage {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    canvas#animationCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .canvas-time-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-coords-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: monospace;
+    }
+
+    /* Bottom Timeline Scrubber Bar */
+    .timeline-bar {
+      background: var(--bg-sidebar);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .btn-transport {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-transport:hover {
+      background: #eef2ff;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-transport.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .scrubber-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .time-slider {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    .time-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+      user-select: none;
+    }
+
+    .time-readout {
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      min-width: 82px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Right Sidebar */
+    .editor-sidebar {
+      width: 440px;
+      min-width: 380px;
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    .header-inputs-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .header-toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .control-group label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      user-select: none;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+
+    /* Single scrollable container for points + exported code */
+    .sidebar-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-add-point {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Point Collapsible Card (Custom Accordion to avoid async <details> toggle bugs) */
+    .point-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .point-card.selected-point {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+    }
+
+    .point-card.dragging-card {
+      opacity: 0.5;
+    }
+
+    .point-card.drag-over-top {
+      border-top: 3px solid var(--accent);
+    }
+
+    .point-card.drag-over-bottom {
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .point-header {
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg-card);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .point-card.selected-point > .point-header {
+      background: #eff6ff;
+      color: var(--accent);
+    }
+
+    .point-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .drag-handle:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-main);
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .selected-badge {
+      font-size: 0.68rem;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .chevron {
+      display: inline-block;
+      font-size: 0.75rem;
+      transition: transform 0.15s ease;
+      color: var(--text-muted);
+    }
+
+    .point-card.selected-point .chevron {
+      color: var(--accent);
+    }
+
+    .point-card.is-open .chevron {
+      transform: rotate(90deg);
+    }
+
+    .point-body {
+      display: none;
+      padding: 10px 12px 12px 12px;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .point-card.is-open .point-body {
+      display: flex;
+    }
+
+    .btn-remove {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .btn-remove:hover {
+      color: var(--danger);
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    .coord-pair {
+      display: flex;
+      gap: 4px;
+    }
+
+    .time-segments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+    }
+
+    .time-segment {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .time-segment.active-segment {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+    .segment-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .active-pill {
+      font-size: 0.68rem;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .segment-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 8px;
+    }
+
+    /* Export Section (inside scrollable flow) */
+    .export-section {
+      margin-top: 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .export-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .export-header span {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .export-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .export-format-select {
+      padding: 3px 6px;
+      font-size: 0.76rem;
+      width: auto;
+    }
+
+    .btn-copy {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+
+    .export-box {
+      width: 100%;
+      height: 160px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #0f172a;
+      font-family: monospace;
+      font-size: 0.74rem;
+      padding: 8px;
+      resize: vertical;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Left Column: Canvas + Bottom Timeline Bar -->
+    <div class="left-column">
+      <main class="canvas-area" id="canvasArea">
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="animationCanvas" width="2000" height="2000"></canvas>
+          <div class="canvas-overlay-bar">
+            <div class="canvas-time-badge" id="canvasTimeBadge">Time: 0.00 / 3</div>
+            <div class="canvas-coords-hint" id="coordsHint">Grid: [-5, 5] &times; [-5, 5]</div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="timeline-bar">
+        <button type="button" class="btn-transport" id="playStopBtn">&#9654; Play</button>
+        <button type="button" class="btn-transport" id="loopBtn">&#8635; Loop</button>
+        <div class="scrubber-wrap">
+          <input type="range" class="time-slider" id="timeSlider" min="0" max="3" step="0.01" value="0" />
+          <div class="time-ticks" id="timeTicks"></div>
+        </div>
+        <div class="time-readout" id="timeReadout">0.00 / 3</div>
+      </footer>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="editor-sidebar">
+      <div class="sidebar-header">
+        <div class="header-inputs-row">
+          <div class="control-group">
+            <label for="endTime">End Time</label>
+            <input type="number" id="endTime" value="3" min="1" max="20" />
+          </div>
+          <div class="control-group">
+            <label for="speed">Speed</label>
+            <input type="number" id="speed" value="1.0" step="0.1" min="0.1" />
+          </div>
+        </div>
+        <div class="header-toggles-row">
+          <label class="checkbox-group">
+            <input type="checkbox" id="showGrid" checked />
+            Show grid
+          </label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="snapWhole" />
+            Snap to whole number
+          </label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="onlyCurrentRange" />
+            Only show current time range
+          </label>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll-area">
+        <button class="btn btn-add-point" id="addPointBtn">+ Add Point</button>
+        <div id="pointsContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
+
+        <div class="export-section">
+          <div class="export-header">
+            <span>Exported Code</span>
+            <div class="export-actions">
+              <select id="exportFormat" class="export-format-select" title="Export format">
+                <option value="js">Canvas JS</option>
+                <option value="json">JSON State</option>
+              </select>
+              <button class="btn btn-copy" id="copyBtn">Copy</button>
+            </div>
+          </div>
+          <textarea class="export-box" id="exportOutput" readonly></textarea>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const endTimeInput = document.getElementById('endTime');
+    const speedInput = document.getElementById('speed');
+    const showGridCheckbox = document.getElementById('showGrid');
+    const snapWholeCheckbox = document.getElementById('snapWhole');
+    const onlyCurrentRangeCheckbox = document.getElementById('onlyCurrentRange');
+    const canvas = document.getElementById('animationCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasTimeBadge = document.getElementById('canvasTimeBadge');
+    const coordsHint = document.getElementById('coordsHint');
+
+    const playStopBtn = document.getElementById('playStopBtn');
+    const loopBtn = document.getElementById('loopBtn');
+    const timeSlider = document.getElementById('timeSlider');
+    const timeTicks = document.getElementById('timeTicks');
+    const timeReadout = document.getElementById('timeReadout');
+
+    const addPointBtn = document.getElementById('addPointBtn');
+    const pointsContainer = document.getElementById('pointsContainer');
+    const exportOutput = document.getElementById('exportOutput');
+    const exportFormatSelect = document.getElementById('exportFormat');
+    const copyBtn = document.getElementById('copyBtn');
+
+    let currentTime = 0;
+    let isPlaying = false;
+    let isLooping = false;
+    let lastTimestamp = null;
+    let rafId = null;
+    let lastSegmentIndex = 0;
+
+    // Single source of truth: selectedPointIdx is also the ONLY open dropdown
+    let selectedPointIdx = 0;
+    let activeHandleDrag = null;
+    let draggedCardIdx = null;
+
+    let points = [
+      {
+        label: 'A',
+        startX: -2,
+        startY: 0,
+        opacity: 1,
+        segments: [
+          { movement: 'swap', moveX: 2, moveY: 0, arcHeight: 1.5, opacityEffect: 'none' },
+          { movement: 'none', moveX: 2, moveY: 0, arcHeight: 0, opacityEffect: 'none' },
+          { movement: 'swap', moveX: -2, moveY: 0, arcHeight: -1.5, opacityEffect: 'none' }
+        ]
+      },
+      {
+        label: 'B',
+        startX: 2,
+        startY: 0,
+        opacity: 1,
+        segments: [
+          { movement: 'swap', moveX: -2, moveY: 0, arcHeight: -1.5, opacityEffect: 'none' },
+          { movement: 'none', moveX: -2, moveY: 0, arcHeight: 0, opacityEffect: 'fade out' },
+          { movement: 'none', moveX: -2, moveY: 0, arcHeight: 0, opacityEffect: 'fade in' }
+        ]
+      }
+    ];
+
+    /* --- Selection Management (Single Open Dropdown = Selected Point) --- */
+    function selectPoint(idx, options = {}) {
+      if (idx === null || idx < 0 || idx >= points.length) {
+        selectedPointIdx = null;
+      } else {
+        selectedPointIdx = idx;
+      }
+      renderPoints();
+      renderCanvas();
+
+      if (selectedPointIdx !== null && options.scrollIntoView) {
+        const card = pointsContainer.querySelector(`[data-card-p="${selectedPointIdx}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    /* --- Parametric Math & Engine --- */
+    class ParametricPosition {
+      constructor(xFn, yFn) {
+        this.xFn = xFn;
+        this.yFn = yFn;
+      }
+      eval(p) {
+        return { x: this.xFn(p), y: this.yFn(p) };
+      }
+    }
+
+    function createSwapPosition(B, A, h) {
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const halfDist = Math.hypot(dx, dy) / 2;
+
+      const angle = Math.atan2(dy, dx);
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+
+      const midX = (A.x + B.x) / 2;
+      const midY = (A.y + B.y) / 2;
+
+      const xFn = (p) => {
+        const phase = Math.PI * p;
+        const localX = halfDist * Math.cos(phase);
+        const localY = -h * Math.sin(phase);
+        return localX * cosA - localY * sinA + midX;
+      };
+
+      const yFn = (p) => {
+        const phase = Math.PI * p;
+        const localX = halfDist * Math.cos(phase);
+        const localY = -h * Math.sin(phase);
+        return localX * sinA + localY * cosA + midY;
+      };
+
+      return new ParametricPosition(xFn, yFn);
+    }
+
+    function evaluatePointAtTime(pt, t) {
+      let x = Number(pt.startX) || 0;
+      let y = Number(pt.startY) || 0;
+      let opacity = Math.min(1, Math.max(0, Number(pt.opacity) ?? 1));
+
+      const steps = pt.segments.length;
+      const clampedT = Math.max(0, Math.min(steps, t));
+
+      for (let s = 0; s < steps; s++) {
+        const seg = pt.segments[s];
+        const segStart = s;
+        const segEnd = s + 1;
+
+        if (clampedT <= segStart) {
+          break;
+        }
+
+        const p = Math.min(1, Math.max(0, clampedT - segStart));
+        const startPos = { x, y };
+        const endPos = { x: Number(seg.moveX) || 0, y: Number(seg.moveY) || 0 };
+        const h = Number(seg.arcHeight) || 0;
+
+        if (seg.movement === 'swap') {
+          const swapPos = createSwapPosition(startPos, endPos, h);
+          const evaluated = swapPos.eval(p);
+          x = evaluated.x;
+          y = evaluated.y;
+        }
+
+        if (seg.opacityEffect === 'fade in') {
+          opacity = opacity + (1 - opacity) * p;
+        } else if (seg.opacityEffect === 'fade out') {
+          opacity = opacity * (1 - p);
+        }
+
+        if (clampedT < segEnd) {
+          break;
+        }
+      }
+
+      return {
+        x,
+        y,
+        opacity: Math.min(1, Math.max(0, opacity))
+      };
+    }
+
+    /* --- Current Time Segment Info & Draggable Handles for Selected Point --- */
+    function getSelectedCurrentSegmentInfo() {
+      if (selectedPointIdx === null || !points[selectedPointIdx]) return null;
+      const pt = points[selectedPointIdx];
+      const activeIdx = getCurrentSegmentIndex();
+      const seg = pt.segments[activeIdx];
+      if (!seg) return null;
+
+      // Position at the start of activeIdx (t = activeIdx)
+      const startState = evaluatePointAtTime(pt, activeIdx);
+
+      return {
+        pt,
+        activeIdx,
+        seg,
+        startX: startState.x,
+        startY: startState.y,
+        endX: Number(seg.moveX) || 0,
+        endY: Number(seg.moveY) || 0,
+        arcHeight: Number(seg.arcHeight) || 0
+      };
+    }
+
+    function getSelectedPointHandles() {
+      const info = getSelectedCurrentSegmentInfo();
+      if (!info) return [];
+
+      const handles = [];
+
+      // Start handle: at Time 0 it edits startX/startY; at later segments it edits the previous segment's moveX/moveY if that segment was 'swap', or startX/startY if no prior swap occurred.
+      let startTarget = { type: 'start' };
+      if (info.activeIdx > 0) {
+        for (let s = info.activeIdx - 1; s >= 0; s--) {
+          if (info.pt.segments[s].movement === 'swap') {
+            startTarget = { type: 'segEnd', segIdx: s };
+            break;
+          }
+        }
+      }
+
+      handles.push({
+        role: 'start',
+        target: startTarget,
+        label: 'Start',
+        wx: info.startX,
+        wy: info.startY
+      });
+
+      // Destination endpoint handle for the current time segment if it has movement
+      if (info.seg.movement === 'swap') {
+        handles.push({
+          role: 'end',
+          target: { type: 'segEnd', segIdx: info.activeIdx },
+          label: 'End',
+          wx: info.endX,
+          wy: info.endY
+        });
+      }
+
+      return handles;
+    }
+
+    /* --- Canvas Rendering --- */
+    function worldToCanvas(wx, wy) {
+      return {
+        cx: canvas.width / 2 + wx * (canvas.width / 10),
+        cy: canvas.height / 2 - wy * (canvas.height / 10)
+      };
+    }
+
+    function canvasToWorld(cx, cy) {
+      return {
+        wx: (cx - canvas.width / 2) / (canvas.width / 10),
+        wy: (canvas.height / 2 - cy) / (canvas.height / 10)
+      };
+    }
+
+    function drawGrid() {
+      if (!showGridCheckbox.checked) return;
+
+      const unit = canvas.width / 10;
+      const halfW = canvas.width / 2;
+      const halfH = canvas.height / 2;
+
+      ctx.save();
+
+      // Minor grid lines (every 0.5 units)
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 2;
+      for (let i = -5; i <= 5; i += 0.5) {
+        if (Number.isInteger(i)) continue;
+        const px = halfW + i * unit;
+        const py = halfH - i * unit;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, canvas.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, py);
+        ctx.lineTo(canvas.width, py);
+        ctx.stroke();
+      }
+
+      // Major integer grid lines
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 3;
+      for (let i = -5; i <= 5; i++) {
+        if (i === 0) continue;
+        const px = halfW + i * unit;
+        const py = halfH - i * unit;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, canvas.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, py);
+        ctx.lineTo(canvas.width, py);
+        ctx.stroke();
+      }
+
+      // Primary X and Y axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(halfW, 0);
+      ctx.lineTo(halfW, canvas.height);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, halfH);
+      ctx.lineTo(canvas.width, halfH);
+      ctx.stroke();
+
+      // Axis tick labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '32px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = -4; i <= 4; i++) {
+        if (i === 0) continue;
+        ctx.fillText(String(i), halfW + i * unit, halfH + 14);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = -4; i <= 4; i++) {
+        if (i === 0) continue;
+        ctx.fillText(String(i), halfW - 14, halfH - i * unit);
+      }
+
+      ctx.fillText('0', halfW - 14, halfH + 26);
+      ctx.restore();
+    }
+
+    function drawCurrentTimeMotionPath() {
+      const info = getSelectedCurrentSegmentInfo();
+      if (!info || info.seg.movement !== 'swap') return;
+
+      ctx.save();
+      const swapPos = createSwapPosition(
+        { x: info.startX, y: info.startY },
+        { x: info.endX, y: info.endY },
+        info.arcHeight
+      );
+
+      ctx.beginPath();
+      const samples = 48;
+      for (let k = 0; k <= samples; k++) {
+        const p = k / samples;
+        const pos = swapPos.eval(p);
+        const { cx, cy } = worldToCanvas(pos.x, pos.y);
+        if (k === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      }
+
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.72)';
+      ctx.lineWidth = 8;
+      ctx.setLineDash([18, 14]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSelectedEndpointHandles() {
+      if (selectedPointIdx === null || !points[selectedPointIdx]) return;
+      const handles = getSelectedPointHandles();
+
+      ctx.save();
+
+      handles.forEach((h) => {
+        const { cx, cy } = worldToCanvas(h.wx, h.wy);
+        const isBeingDragged =
+          activeHandleDrag &&
+          activeHandleDrag.role === h.role;
+
+        // Outer halo
+        ctx.beginPath();
+        ctx.arc(cx, cy, isBeingDragged ? 38 : 30, 0, Math.PI * 2);
+        ctx.fillStyle = h.role === 'start'
+          ? 'rgba(16, 185, 129, 0.28)'
+          : 'rgba(37, 99, 235, 0.28)';
+        ctx.fill();
+
+        // Main draggable dot (rendered below points visually, still draggable via hit-testing)
+        ctx.beginPath();
+        ctx.arc(cx, cy, isBeingDragged ? 24 : 20, 0, Math.PI * 2);
+        ctx.fillStyle = h.role === 'start' ? '#10b981' : '#2563eb';
+        ctx.fill();
+
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    function renderCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawGrid();
+      // 1. Only show the motion path of the currently selected object at the current time
+      drawCurrentTimeMotionPath();
+      // 2. Render movement endpoints BELOW the points
+      drawSelectedEndpointHandles();
+
+      // 3. Render all points on top of movement endpoints
+      const renderOrder = points
+        .map((pt, idx) => ({ pt, idx }))
+        .sort((a, b) => (a.idx === selectedPointIdx ? 1 : b.idx === selectedPointIdx ? -1 : 0));
+
+      renderOrder.forEach(({ pt, idx }) => {
+        const isSelected = idx === selectedPointIdx;
+        const state = evaluatePointAtTime(pt, currentTime);
+        const { cx, cy } = worldToCanvas(state.x, state.y);
+
+        // Ghost outline when faded out
+        if (state.opacity < 0.15) {
+          ctx.save();
+          ctx.strokeStyle = isSelected ? 'rgba(37, 99, 235, 0.65)' : 'rgba(100, 116, 139, 0.35)';
+          ctx.lineWidth = isSelected ? 6 : 4;
+          ctx.setLineDash([10, 10]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.globalAlpha = state.opacity;
+
+        // Highlight ring and fill for selected point on the grid
+        if (isSelected) {
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.14)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 66, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 66, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.08)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 54, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Point text label
+        ctx.font = 'bold 96px Arial, sans-serif';
+        ctx.fillStyle = isSelected ? '#1d4ed8' : '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pt.label || '', cx, cy);
+
+        ctx.restore();
+      });
+    }
+
+    /* --- Canvas Hit Testing & Handle-Only Dragging --- */
+    function getPointerCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        cx: (e.clientX - rect.left) * scaleX,
+        cy: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    function hitTestSelectedHandles(cx, cy) {
+      if (selectedPointIdx === null) return null;
+      const handles = getSelectedPointHandles();
+      const hitRadius = 48;
+
+      // Check in reverse order so 'End' wins over 'Start' if both occupy the exact same spot
+      for (let i = handles.length - 1; i >= 0; i--) {
+        const h = handles[i];
+        const hc = worldToCanvas(h.wx, h.wy);
+        if (Math.hypot(hc.cx - cx, hc.cy - cy) <= hitRadius) {
+          return h;
+        }
+      }
+      return null;
+    }
+
+    function hitTestPoint(cx, cy) {
+      const hitRadius = 85;
+      const indices = points.map((_, i) => i).reverse();
+      if (selectedPointIdx !== null) {
+        const pos = indices.indexOf(selectedPointIdx);
+        if (pos > -1) {
+          indices.splice(pos, 1);
+          indices.unshift(selectedPointIdx);
+        }
+      }
+
+      for (const idx of indices) {
+        const state = evaluatePointAtTime(points[idx], currentTime);
+        const pc = worldToCanvas(state.x, state.y);
+        if (Math.hypot(pc.cx - cx, pc.cy - cy) <= hitRadius) {
+          return idx;
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const { cx, cy } = getPointerCanvasCoords(e);
+
+      // 1. Even though endpoints render below points, hit-test them first so they remain draggable when overlapped
+      const hitHandle = hitTestSelectedHandles(cx, cy);
+      if (hitHandle && selectedPointIdx !== null) {
+        if (isPlaying) stopPlayback();
+        activeHandleDrag = {
+          pointIdx: selectedPointIdx,
+          role: hitHandle.role,
+          target: hitHandle.target
+        };
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        renderCanvas();
+        return;
+      }
+
+      // 2. Clicking a point selects it (dragging the point itself has no movement behavior)
+      const hitPtIdx = hitTestPoint(cx, cy);
+      if (hitPtIdx !== null) {
+        selectPoint(hitPtIdx, { scrollIntoView: true });
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const { cx, cy } = getPointerCanvasCoords(e);
+      const { wx, wy } = canvasToWorld(cx, cy);
+
+      const roundCoord = (v) => {
+        if (snapWholeCheckbox.checked) return Math.round(v);
+        return Math.round(v * 10) / 10;
+      };
+
+      const rx = Math.max(-5, Math.min(5, roundCoord(wx)));
+      const ry = Math.max(-5, Math.min(5, roundCoord(wy)));
+      coordsHint.textContent = `Cursor: (${rx.toFixed(1)}, ${ry.toFixed(1)})`;
+
+      if (!activeHandleDrag) {
+        const hoverHandle = hitTestSelectedHandles(cx, cy);
+        if (hoverHandle) {
+          canvas.style.cursor = 'grab';
+        } else {
+          const hoverPt = hitTestPoint(cx, cy);
+          canvas.style.cursor = hoverPt !== null ? 'pointer' : 'default';
+        }
+        return;
+      }
+
+      const pt = points[activeHandleDrag.pointIdx];
+      if (!pt) return;
+
+      if (activeHandleDrag.target.type === 'start') {
+        pt.startX = rx;
+        pt.startY = ry;
+      } else if (activeHandleDrag.target.type === 'segEnd') {
+        const seg = pt.segments[activeHandleDrag.target.segIdx];
+        if (seg) {
+          seg.moveX = rx;
+          seg.moveY = ry;
+        }
+      }
+
+      renderPoints();
+      renderCanvas();
+    });
+
+    function endCanvasDrag(e) {
+      if (activeHandleDrag !== null) {
+        activeHandleDrag = null;
+        canvas.style.cursor = 'default';
+        if (e && e.pointerId !== undefined) {
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        renderCanvas();
+      }
+    }
+
+    canvas.addEventListener('pointerup', endCanvasDrag);
+    canvas.addEventListener('pointercancel', endCanvasDrag);
+    canvas.addEventListener('pointerleave', () => {
+      if (activeHandleDrag === null) {
+        coordsHint.innerHTML = 'Grid: [-5, 5] &times; [-5, 5]';
+      }
+    });
+
+    /* --- Timeline & Playback Controls --- */
+    function getEndTime() {
+      return Math.max(1, parseInt(endTimeInput.value, 10) || 1);
+    }
+
+    function getCurrentSegmentIndex() {
+      const end = getEndTime();
+      if (currentTime >= end) return end - 1;
+      return Math.max(0, Math.floor(currentTime));
+    }
+
+    function updateTimelineUI() {
+      const end = getEndTime();
+      timeSlider.max = end;
+      timeSlider.step = snapWholeCheckbox.checked ? '1' : '0.01';
+      timeSlider.value = currentTime;
+
+      const formatted = snapWholeCheckbox.checked
+        ? `${Math.round(currentTime)} / ${end}`
+        : `${currentTime.toFixed(2)} / ${end}`;
+      timeReadout.textContent = formatted;
+      canvasTimeBadge.textContent = `Time: ${formatted}`;
+
+      const newSegIdx = getCurrentSegmentIndex();
+      if (newSegIdx !== lastSegmentIndex) {
+        lastSegmentIndex = newSegIdx;
+        if (onlyCurrentRangeCheckbox.checked) {
+          renderPoints();
+        } else {
+          highlightActiveSections();
+        }
+      }
+
+      renderCanvas();
+    }
+
+    function highlightActiveSections() {
+      const activeIdx = getCurrentSegmentIndex();
+      document.querySelectorAll('.init-section').forEach(el => {
+        const isCurrent = activeIdx === 0;
+        el.classList.toggle('active-segment', isCurrent);
+        const badge = el.querySelector('.active-pill');
+        if (badge) badge.style.display = isCurrent ? 'inline-block' : 'none';
+      });
+      document.querySelectorAll('.time-segment[data-seg-idx]').forEach(el => {
+        const sIdx = Number(el.dataset.segIdx);
+        const isCurrent = sIdx === activeIdx;
+        el.classList.toggle('active-segment', isCurrent);
+        const badge = el.querySelector('.active-pill');
+        if (badge) badge.style.display = isCurrent ? 'inline-block' : 'none';
+      });
+    }
+
+    function renderTicks() {
+      const end = getEndTime();
+      timeTicks.innerHTML = '';
+      for (let i = 0; i <= end; i++) {
+        const span = document.createElement('span');
+        span.textContent = i;
+        timeTicks.appendChild(span);
+      }
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      lastTimestamp = null;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      playStopBtn.innerHTML = '&#9654; Play';
+      playStopBtn.classList.remove('active');
+    }
+
+    function startPlayback() {
+      const end = getEndTime();
+      if (currentTime >= end) {
+        currentTime = 0;
+      }
+      isPlaying = true;
+      lastTimestamp = performance.now();
+      playStopBtn.innerHTML = '&#9632; Stop';
+      playStopBtn.classList.add('active');
+      rafId = requestAnimationFrame(playbackLoop);
+    }
+
+    function playbackLoop(now) {
+      if (!isPlaying) return;
+      const dt = (now - lastTimestamp) / 1000;
+      lastTimestamp = now;
+
+      const speed = Math.max(0.01, parseFloat(speedInput.value) || 1);
+      const end = getEndTime();
+
+      currentTime += dt * speed;
+
+      if (currentTime >= end) {
+        if (isLooping) {
+          currentTime = currentTime % end;
+        } else {
+          currentTime = end;
+          updateTimelineUI();
+          stopPlayback();
+          return;
+        }
+      }
+
+      updateTimelineUI();
+      rafId = requestAnimationFrame(playbackLoop);
+    }
+
+    playStopBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    loopBtn.addEventListener('click', () => {
+      isLooping = !isLooping;
+      loopBtn.classList.toggle('active', isLooping);
+    });
+
+    timeSlider.addEventListener('pointerdown', () => {
+      if (isPlaying) stopPlayback();
+    });
+
+    timeSlider.addEventListener('input', (e) => {
+      if (isPlaying) stopPlayback();
+      let val = parseFloat(e.target.value);
+      if (snapWholeCheckbox.checked) {
+        val = Math.round(val);
+      }
+      currentTime = Math.min(getEndTime(), Math.max(0, val));
+      updateTimelineUI();
+    });
+
+    snapWholeCheckbox.addEventListener('change', () => {
+      if (snapWholeCheckbox.checked) {
+        currentTime = Math.round(currentTime);
+      }
+      updateTimelineUI();
+    });
+
+    onlyCurrentRangeCheckbox.addEventListener('change', () => {
+      renderPoints();
+    });
+
+    showGridCheckbox.addEventListener('change', () => {
+      renderCanvas();
+      updateExportCode();
+    });
+
+    /* --- Sidebar Point Cards, Accordion & Drag-to-Reorder --- */
+    function syncSegments() {
+      const steps = getEndTime();
+      points.forEach(pt => {
+        while (pt.segments.length < steps) {
+          const prev = pt.segments[pt.segments.length - 1];
+          const fallbackX = prev && prev.movement === 'swap' ? prev.moveX : pt.startX;
+          const fallbackY = prev && prev.movement === 'swap' ? prev.moveY : pt.startY;
+          pt.segments.push({
+            movement: 'none',
+            moveX: fallbackX,
+            moveY: fallbackY,
+            arcHeight: 0,
+            opacityEffect: 'none'
+          });
+        }
+        if (pt.segments.length > steps) {
+          pt.segments.length = steps;
+        }
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function clearDragIndicators() {
+      pointsContainer.querySelectorAll('.point-card').forEach(c => {
+        c.classList.remove('drag-over-top', 'drag-over-bottom', 'dragging-card');
+      });
+    }
+
+    function renderPoints() {
+      syncSegments();
+      pointsContainer.innerHTML = '';
+      const activeIdx = getCurrentSegmentIndex();
+      const filterCurrent = onlyCurrentRangeCheckbox.checked;
+      const showInit = !filterCurrent || activeIdx === 0;
+
+      points.forEach((pt, pIdx) => {
+        // Strictly enforce: only one dropdown can be open at a time, and the open one is the selected one
+        const isSelected = pIdx === selectedPointIdx;
+        const card = document.createElement('div');
+        card.className = `point-card${isSelected ? ' selected-point is-open' : ''}`;
+        card.dataset.cardP = pIdx;
+        card.draggable = false;
+
+        const initHTML = !showInit ? '' : `
+          <div class="time-segment init-section ${activeIdx === 0 ? 'active-segment' : ''}">
+            <div class="segment-title">
+              <span>Initialization (Time 0)</span>
+              <span class="active-pill" style="display: ${activeIdx === 0 ? 'inline-block' : 'none'};">Current</span>
+            </div>
+            <div class="control-group">
+              <label>Start (X, Y)</label>
+              <div class="coord-pair">
+                <input type="number" step="0.5" placeholder="X" value="${pt.startX}" data-p="${pIdx}" data-field="startX" />
+                <input type="number" step="0.5" placeholder="Y" value="${pt.startY}" data-p="${pIdx}" data-field="startY" />
+              </div>
+            </div>
+            <div class="control-group">
+              <label>Opacity</label>
+              <input type="number" step="0.1" min="0" max="1" value="${pt.opacity}" data-p="${pIdx}" data-field="opacity" />
+            </div>
+          </div>
+        `;
+
+        let segmentsHTML = '';
+        pt.segments.forEach((seg, sIdx) => {
+          if (filterCurrent && sIdx !== activeIdx) return;
+
+          const isNone = seg.movement === 'none';
+          const isCurrent = sIdx === activeIdx;
+
+          const movementControlsHTML = isNone ? '' : `
+            <div class="segment-row-2col">
+              <div class="control-group">
+                <label>Move to (X, Y)</label>
+                <div class="coord-pair">
+                  <input type="number" step="0.5" placeholder="X" value="${seg.moveX}" data-p="${pIdx}" data-s="${sIdx}" data-field="moveX" />
+                  <input type="number" step="0.5" placeholder="Y" value="${seg.moveY}" data-p="${pIdx}" data-s="${sIdx}" data-field="moveY" />
+                </div>
+              </div>
+              <div class="control-group">
+                <label>Arc Height</label>
+                <input type="number" step="0.5" value="${seg.arcHeight}" data-p="${pIdx}" data-s="${sIdx}" data-field="arcHeight" />
+              </div>
+            </div>
+          `;
+
+          segmentsHTML += `
+            <div class="time-segment ${isCurrent ? 'active-segment' : ''}" data-seg-idx="${sIdx}">
+              <div class="segment-title">
+                <span>Time ${sIdx}&ndash;${sIdx + 1}</span>
+                <span class="active-pill" style="display: ${isCurrent ? 'inline-block' : 'none'};">Current</span>
+              </div>
+              <div class="control-group">
+                <label>Movement</label>
+                <select data-p="${pIdx}" data-s="${sIdx}" data-field="movement">
+                  <option value="none" ${seg.movement === 'none' ? 'selected' : ''}>none</option>
+                  <option value="swap" ${seg.movement === 'swap' ? 'selected' : ''}>swap</option>
+                </select>
+              </div>
+              ${movementControlsHTML}
+              <div class="control-group">
+                <label>Opacity</label>
+                <select data-p="${pIdx}" data-s="${sIdx}" data-field="opacityEffect">
+                  <option value="none" ${seg.opacityEffect === 'none' ? 'selected' : ''}>none</option>
+                  <option value="fade in" ${seg.opacityEffect === 'fade in' ? 'selected' : ''}>fade in</option>
+                  <option value="fade out" ${seg.opacityEffect === 'fade out' ? 'selected' : ''}>fade out</option>
+                </select>
+              </div>
+            </div>
+          `;
+        });
+
+        const displayTitle = pt.label.trim() ? escapeHTML(pt.label) : 'Point';
+        const selectedBadgeHTML = isSelected ? `<span class="selected-badge">Selected</span>` : '';
+
+        card.innerHTML = `
+          <div class="point-header" data-toggle-p="${pIdx}">
+            <span class="point-title-wrap">
+              <span class="drag-handle" title="Drag to reorder">&#8942;&#8942;</span>
+              <span class="chevron">&#9654;</span>
+              <span class="point-title-text" data-title-p="${pIdx}">${displayTitle}</span>
+              ${selectedBadgeHTML}
+            </span>
+            <button type="button" class="btn-remove" data-remove="${pIdx}">Remove</button>
+          </div>
+          <div class="point-body">
+            <div class="control-group">
+              <label>Label</label>
+              <input type="text" value="${escapeHTML(pt.label)}" data-p="${pIdx}" data-field="label" />
+            </div>
+            <div class="time-segments-list">
+              ${initHTML}
+              ${segmentsHTML}
+            </div>
+          </div>
+        `;
+
+        // Enable HTML5 drag-to-reorder only when initiated from the drag handle
+        const handle = card.querySelector('.drag-handle');
+        handle.addEventListener('pointerdown', () => {
+          card.draggable = true;
+        });
+        handle.addEventListener('pointerup', () => {
+          card.draggable = false;
+        });
+
+        card.addEventListener('dragstart', (e) => {
+          draggedCardIdx = pIdx;
+          card.classList.add('dragging-card');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(pIdx));
+        });
+
+        card.addEventListener('dragend', () => {
+          card.draggable = false;
+          draggedCardIdx = null;
+          clearDragIndicators();
+        });
+
+        card.addEventListener('dragover', (e) => {
+          if (draggedCardIdx === null || draggedCardIdx === pIdx) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          const rect = card.getBoundingClientRect();
+          const midY = rect.top + rect.height / 2;
+          card.classList.remove('drag-over-top', 'drag-over-bottom');
+          if (e.clientY < midY) {
+            card.classList.add('drag-over-top');
+          } else {
+            card.classList.add('drag-over-bottom');
+          }
+        });
+
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (draggedCardIdx === null || draggedCardIdx === pIdx) return;
+
+          const rect = card.getBoundingClientRect();
+          const insertAfter = e.clientY >= rect.top + rect.height / 2;
+
+          const selectedObj = selectedPointIdx !== null ? points[selectedPointIdx] : null;
+          const [movedItem] = points.splice(draggedCardIdx, 1);
+
+          let targetIdx = pIdx;
+          if (draggedCardIdx < pIdx) targetIdx -= 1;
+          if (insertAfter) targetIdx += 1;
+
+          points.splice(targetIdx, 0, movedItem);
+
+          if (selectedObj) {
+            selectedPointIdx = points.indexOf(selectedObj);
+          }
+
+          draggedCardIdx = null;
+          clearDragIndicators();
+          renderPoints();
+          renderCanvas();
+        });
+
+        pointsContainer.appendChild(card);
+      });
+
+      updateExportCode();
+    }
+
+    function generateStandaloneJS() {
+      const end = getEndTime();
+      const speed = Math.max(0.01, parseFloat(speedInput.value) || 1);
+
+      return `const endTime = ${end};
+const speed = ${speed};
+const pointConfigs = ${JSON.stringify(points, null, 2)};
+
+function createSwapPosition(B, A, h) {
+  const dx = B.x - A.x;
+  const dy = B.y - A.y;
+  const halfDist = Math.hypot(dx, dy) / 2;
+  const angle = Math.atan2(dy, dx);
+  const cosA = Math.cos(angle);
+  const sinA = Math.sin(angle);
+  const midX = (A.x + B.x) / 2;
+  const midY = (A.y + B.y) / 2;
+
+  return new ParametricPosition(
+    (p) => halfDist * Math.cos(Math.PI * p) * cosA - (-h * Math.sin(Math.PI * p)) * sinA + midX,
+    (p) => halfDist * Math.cos(Math.PI * p) * sinA + (-h * Math.sin(Math.PI * p)) * cosA + midY
+  );
+}
+
+class ParametricPosition {
+  constructor(xFn, yFn) {
+    this.xFn = xFn;
+    this.yFn = yFn;
+  }
+  at(p) {
+    return { x: this.xFn(p), y: this.yFn(p) };
+  }
+}
+
+class Point {
+  constructor(config) {
+    this.config = config;
+    this.text = config.label;
+  }
+  evaluate(t) {
+    let x = this.config.startX;
+    let y = this.config.startY;
+    let opacity = this.config.opacity;
+    for (let s = 0; s < this.config.segments.length; s++) {
+      if (t <= s) break;
+      const seg = this.config.segments[s];
+      const p = Math.min(1, Math.max(0, t - s));
+      if (seg.movement === 'swap') {
+        const pos = createSwapPosition({ x, y }, { x: seg.moveX, y: seg.moveY }, seg.arcHeight).at(p);
+        x = pos.x;
+        y = pos.y;
+      }
+      if (seg.opacityEffect === 'fade in') opacity = opacity + (1 - opacity) * p;
+      if (seg.opacityEffect === 'fade out') opacity = opacity * (1 - p);
+      if (t < s + 1) break;
+    }
+    return { x, y, opacity };
+  }
+  draw(ctx, canvas, t) {
+    const { x, y, opacity } = this.evaluate(t);
+    ctx.globalAlpha = opacity;
+    ctx.fillText(this.text, canvas.width / 2 + x * canvas.width / 10, canvas.height / 2 - y * canvas.height / 10);
+    ctx.globalAlpha = 1;
+  }
+}
+
+const points = pointConfigs.map(cfg => new Point(cfg));`;
+    }
+
+    function updateExportCode() {
+      if (exportFormatSelect.value === 'js') {
+        exportOutput.value = generateStandaloneJS();
+        return;
+      }
+      const payload = {
+        endTime: getEndTime(),
+        speed: Number(speedInput.value),
+        showGrid: showGridCheckbox.checked,
+        points
+      };
+      exportOutput.value = JSON.stringify(payload, null, 2);
+    }
+
+    exportFormatSelect.addEventListener('change', updateExportCode);
+
+    addPointBtn.addEventListener('click', () => {
+      const nextNum = points.length + 1;
+      const offset = ((nextNum - 1) % 5) - 2;
+      points.push({
+        label: `P${nextNum}`,
+        startX: offset,
+        startY: offset,
+        opacity: 1,
+        segments: []
+      });
+      selectPoint(points.length - 1, { scrollIntoView: true });
+    });
+
+    pointsContainer.addEventListener('click', (e) => {
+      // Remove button
+      if (e.target.dataset.remove !== undefined) {
+        e.stopPropagation();
+        const removeIdx = Number(e.target.dataset.remove);
+        points.splice(removeIdx, 1);
+
+        if (points.length === 0) {
+          selectedPointIdx = null;
+        } else if (selectedPointIdx === removeIdx) {
+          selectedPointIdx = Math.min(removeIdx, points.length - 1);
+        } else if (selectedPointIdx !== null && selectedPointIdx > removeIdx) {
+          selectedPointIdx -= 1;
+        }
+
+        renderPoints();
+        renderCanvas();
+        return;
+      }
+
+      // Ignore clicks on drag handle
+      if (e.target.closest('.drag-handle')) return;
+
+      // Accordion header click: toggle open/selected state cleanly
+      const header = e.target.closest('.point-header');
+      if (header) {
+        const pIdx = Number(header.dataset.toggleP);
+        if (selectedPointIdx === pIdx) {
+          selectPoint(null);
+        } else {
+          selectPoint(pIdx);
+        }
+      }
+    });
+
+    pointsContainer.addEventListener('input', (e) => {
+      const { p, s, field } = e.target.dataset;
+      if (p === undefined || !field) return;
+
+      const pIdx = Number(p);
+      const val = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
+
+      if (s !== undefined) {
+        points[pIdx].segments[Number(s)][field] = val;
+      } else {
+        points[pIdx][field] = val;
+        if (field === 'label') {
+          const titleEl = pointsContainer.querySelector(`[data-title-p="${pIdx}"]`);
+          if (titleEl) {
+            titleEl.textContent = val.trim() ? val : 'Point';
+          }
+        }
+      }
+      updateExportCode();
+      renderCanvas();
+    });
+
+    pointsContainer.addEventListener('change', (e) => {
+      const { p, s, field } = e.target.dataset;
+      if (p !== undefined && s !== undefined && (field === 'movement' || field === 'opacityEffect')) {
+        points[Number(p)].segments[Number(s)][field] = e.target.value;
+        renderPoints();
+        renderCanvas();
+      }
+    });
+
+    endTimeInput.addEventListener('change', () => {
+      const end = getEndTime();
+      if (currentTime > end) currentTime = end;
+      renderTicks();
+      updateTimelineUI();
+      renderPoints();
+    });
+
+    speedInput.addEventListener('input', updateExportCode);
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(exportOutput.value);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+    });
+
+    renderTicks();
+    updateTimelineUI();
+    renderPoints();
+  </script>
+</body>
+</html>
