@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Parametric Animation Editor</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #121214; color: #e4e4e7; overflow: hidden;
+    display: flex;
+  }
+  #sidebar {
+    width: 460px; min-width: 400px; height: 100%;
+    background: #18181b; border-right: 1px solid #27272a;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  #sidebar-header {
+    padding: 14px 16px; border-bottom: 1px solid #27272a;
+    display: flex; justify-content: space-between; align-items: center;
+    background: #1f1f23;
+  }
+  #sidebar-header h1 { font-size: 15px; margin: 0; font-weight: 600; color: #fff; }
+  #sidebar-scroll {
+    flex: 1; overflow-y: auto; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .section {
+    background: #202024; border: 1px solid #2e2e34;
+    border-radius: 8px; padding: 12px;
+  }
+  .section-title {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #a1a1aa; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .row:last-child { margin-bottom: 0; }
+  label { font-size: 12px; color: #d4d4d8; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  label.inline { flex-direction: row; align-items: center; gap: 6px; }
+  input[type="text"], input[type="number"], select, textarea {
+    background: #121214; border: 1px solid #3f3f46; color: #fff;
+    border-radius: 5px; padding: 6px 8px; font-size: 12px; width: 100%;
+  }
+  input[type="range"] { width: 100%; accent-color: #3b82f6; }
+  button {
+    background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46;
+    border-radius: 5px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    font-weight: 500; transition: background 0.15s;
+  }
+  button:hover { background: #3f3f46; }
+  button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  button.primary:hover { background: #1d4ed8; }
+  button.danger { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
+  button.danger:hover { background: #991b1b; }
+  button.small { padding: 3px 7px; font-size: 11px; }
+
+  /* Accordion Point Dropdown */
+  details.point-accordion {
+    background: #18181b; border: 1px solid #323238; border-radius: 6px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  details.point-accordion.selected { border-color: #3b82f6; }
+  details.point-accordion > summary {
+    list-style: none;
+    padding: 10px 12px;
+    background: #1f1f24;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+  details.point-accordion > summary::-webkit-details-marker { display: none; }
+  .summary-left {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #fff;
+  }
+  .chevron {
+    display: inline-block; transition: transform 0.15s ease; font-size: 11px; color: #a1a1aa;
+  }
+  details[open] > summary .chevron { transform: rotate(90deg); }
+  .point-body { padding: 10px 12px; border-top: 1px solid #27272a; }
+
+  /* Step List & Drag-and-Drop */
+  .step-list {
+    display: flex; flex-direction: column; gap: 8px; margin-top: 10px;
+  }
+  .step-row {
+    background: #222226; border: 1px solid #2e2e34; border-radius: 6px;
+    padding: 8px; transition: border-color 0.15s, opacity 0.15s;
+  }
+  .step-row.drag-over {
+    border: 1px dashed #3b82f6;
+    background: #1e293b;
+  }
+  .step-row.dragging {
+    opacity: 0.45;
+  }
+  .step-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid #2e2e34;
+  }
+  .drag-handle {
+    cursor: grab; color: #a1a1aa; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; gap: 6px; user-select: none;
+  }
+  .drag-handle:active { cursor: grabbing; }
+  .step-badge {
+    background: #27272a; color: #93c5fd; padding: 2px 6px; border-radius: 4px;
+    font-family: monospace; font-size: 11px;
+  }
+  .step-status {
+    font-size: 11px; color: #71717a;
+  }
+  .sub-params {
+    margin-top: 6px; padding-top: 6px; border-top: 1px dashed #323238;
+  }
+
+  #canvas-area {
+    flex: 1; height: 100%; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; background: #121214;
+    position: relative; padding: 16px;
+  }
+  #canvas-wrapper {
+    position: relative;
+    width: min(100%, calc(100vh - 70px));
+    height: min(100%, calc(100vh - 70px));
+    aspect-ratio: 1 / 1;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  canvas {
+    width: 100%; height: 100%; display: block; background: #ffffff;
+    border-radius: 4px; cursor: crosshair;
+  }
+  #timeline-bar {
+    width: min(100%, calc(100vh - 70px));
+    margin-top: 10px; display: flex; gap: 10px; align-items: center;
+    background: #18181b; padding: 8px 12px; border-radius: 6px; border: 1px solid #27272a;
+  }
+  #code-output {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px; height: 160px; resize: vertical; white-space: pre;
+    color: #a7f3d0; background: #09090b;
+  }
+  .hint { font-size: 11px; color: #a1a1aa; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div id="sidebar-header">
+    <h1>Parametric Points Editor</h1>
+    <button class="primary small" id="add-point-btn">+ Add Point</button>
+  </div>
+  <div id="sidebar-scroll">
+    <!-- Timeline & Playback -->
+    <div class="section">
+      <div class="section-title">
+        <span>Timeline &amp; Progress</span>
+        <span id="time-readout" style="color:#fff;font-family:monospace;">t = 0.00</span>
+      </div>
+      <div class="row">
+        <label>End Time (Steps)
+          <input type="number" id="t-max" value="4" min="1" max="50" step="1">
+        </label>
+        <label>Speed (units/s)
+          <input type="number" id="t-speed" value="1" step="0.1" min="0.05">
+        </label>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <label class="inline"><input type="checkbox" id="show-grid" checked> Show Grid (-5 to 5)</label>
+        <label class="inline"><input type="checkbox" id="snap-grid" checked> Drag Snap (0.5)</label>
+      </div>
+    </div>
+
+    <!-- Points List -->
+    <div class="section">
+      <div class="section-title">
+        <span>Points &amp; Unit Time Steps (n → n+1)</span>
+      </div>
+      <div id="points-container"></div>
+    </div>
+
+    <!-- Export Code -->
+    <div class="section">
+      <div class="section-title">
+        <span>Exportable <code>points</code> Variable</span>
+        <button class="primary small" id="copy-code-btn">Copy Code</button>
+      </div>
+      <textarea id="code-output" readonly></textarea>
+      <div class="hint">Drag &amp; drop step rows inside a point to reorder when actions happen.</div>
+    </div>
+  </div>
+</div>
+
+<div id="canvas-area">
+  <div id="canvas-wrapper">
+    <canvas id="canvas" width="2000" height="2000"></canvas>
+  </div>
+  <div id="timeline-bar">
+    <button id="play-pause-btn" class="primary" style="width:72px;">Pause</button>
+    <input type="range" id="scrubber" min="0" max="4" step="0.01" value="0">
+    <button id="reset-time-btn" class="small">Reset</button>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. CORE ENGINE
+// ==========================================
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+let progress = 0;
+
+function createSwapPosition(B, A, h) {
+  const dx = B.x - A.x;
+  const dy = B.y - A.y;
+  const halfDist = Math.hypot(dx, dy) / 2;
+  const angle = Math.atan2(dy, dx);
+  const cosA = Math.cos(angle);
+  const sinA = Math.sin(angle);
+  const midX = (A.x + B.x) / 2;
+  const midY = (A.y + B.y) / 2;
+
+  const xFn = (p) => {
+    const phase = Math.PI * p;
+    const localX = halfDist * Math.cos(phase);
+    const localY = -h * Math.sin(phase);
+    return localX * cosA - localY * sinA + midX;
+  };
+  const yFn = (p) => {
+    const phase = Math.PI * p;
+    const localX = halfDist * Math.cos(phase);
+    const localY = -h * Math.sin(phase);
+    return localX * sinA + localY * cosA + midY;
+  };
+  return new ParametricPosition(xFn, yFn);
+}
+
+class ParametricPosition {
+  constructor(xFn, yFn) {
+    this.xFn = xFn;
+    this.yFn = yFn;
+  }
+  get x() { return this.xFn(progress); }
+  get y() { return this.yFn(progress); }
+}
+
+class Point {
+  constructor(pos, opacityFn, text) {
+    this.pos = pos;
+    this.opacityFn = opacityFn;
+    this.text = text;
+  }
+  draw() {
+    ctx.globalAlpha = Math.max(0, Math.min(1, this.opacityFn(progress)));
+    ctx.fillText(
+      this.text,
+      canvas.width / 2 + this.pos.x * canvas.width / 10,
+      canvas.height / 2 - this.pos.y * canvas.height / 10
+    );
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ==========================================
+// 2. EDITOR STATE & STEP COMPILER
+// ==========================================
+// Each step index i (0 .. tMax-1) represents time interval [i, i+1], displayed as Step 1 .. Step tMax
+function makeBlankStep() {
+  return {
+    moveType: "none",   // "none" | "swap" | "line"
+    targetX: 0,
+    targetY: 0,
+    height: 1.5,
+    opType: "none"      // "none" | "fadeIn" | "fadeOut"
+  };
+}
+
+let state = {
+  tMin: 0,
+  tMax: 4,
+  speed: 1,
+  playing: true,
+  selectedId: 1,
+  openIds: { 1: true, 2: false },
+  nextId: 3,
+  points: [
+    {
+      id: 1,
+      text: "A",
+      baseX: -2,
+      baseY: 0,
+      baseOpacity: 0,
+      steps: [
+        { moveType: "none", targetX: 0, targetY: 0, height: 1.5, opType: "fadeIn" },   // Step 1: t = 0 -> 1
+        { moveType: "swap", targetX: 2, targetY: 0, height: 1.5, opType: "none" },     // Step 2: t = 1 -> 2
+        { moveType: "none", targetX: 0, targetY: 0, height: 1.5, opType: "none" },     // Step 3: t = 2 -> 3
+        { moveType: "none", targetX: 0, targetY: 0, height: 1.5, opType: "fadeOut" }   // Step 4: t = 3 -> 4
+      ]
+    },
+    {
+      id: 2,
+      text: "B",
+      baseX: 2,
+      baseY: 0,
+      baseOpacity: 0,
+      steps: [
+        { moveType: "none", targetX: 0, targetY: 0, height: -1.5, opType: "fadeIn" },  // Step 1: t = 0 -> 1
+        { moveType: "swap", targetX: -2, targetY: 0, height: -1.5, opType: "none" },   // Step 2: t = 1 -> 2
+        { moveType: "none", targetX: 0, targetY: 0, height: -1.5, opType: "none" },    // Step 3: t = 2 -> 3
+        { moveType: "none", targetX: 0, targetY: 0, height: -1.5, opType: "fadeOut" }  // Step 4: t = 3 -> 4
+      ]
+    }
+  ]
+};
+
+function ensureStepLengths() {
+  const count = Math.max(1, Math.floor(state.tMax));
+  state.points.forEach(pt => {
+    while (pt.steps.length < count) {
+      pt.steps.push(makeBlankStep());
+    }
+    if (pt.steps.length > count) {
+      pt.steps.length = count;
+    }
+  });
+}
+
+let points = [];
+
+function buildRuntimePoints() {
+  ensureStepLengths();
+
+  points = state.points.map(ptData => {
+    let curX = ptData.baseX;
+    let curY = ptData.baseY;
+    let curOp = ptData.baseOpacity;
+
+    const compiledSteps = ptData.steps.map((st, idx) => {
+      const tStart = idx;
+      const tEnd = idx + 1;
+      const startPos = { x: curX, y: curY };
+      let endPos = { x: curX, y: curY };
+      let posEval = () => startPos;
+
+      if (st.moveType === "swap") {
+        endPos = { x: Number(st.targetX) || 0, y: Number(st.targetY) || 0 };
+        // Connects automatically from previous position (startPos) to endPos
+        const swapPos = createSwapPosition(endPos, startPos, Number(st.height) || 0);
+        posEval = (p) => ({ x: swapPos.xFn(p), y: swapPos.yFn(p) });
+      } else if (st.moveType === "line") {
+        endPos = { x: Number(st.targetX) || 0, y: Number(st.targetY) || 0 };
+        posEval = (p) => ({
+          x: startPos.x + (endPos.x - startPos.x) * p,
+          y: startPos.y + (endPos.y - startPos.y) * p
+        });
+      }
+
+      const startOp = curOp;
+      let endOp = curOp;
+      if (st.opType === "fadeIn") endOp = 1;
+      else if (st.opType === "fadeOut") endOp = 0;
+
+      curX = endPos.x;
+      curY = endPos.y;
+      curOp = endOp;
+
+      return { tStart, tEnd, startPos, endPos, posEval, startOp, endOp };
+    });
+
+    const xFn = (t) => {
+      if (t <= 0) return ptData.baseX;
+      for (const seg of compiledSteps) {
+        if (t >= seg.tStart && t <= seg.tEnd) {
+          return seg.posEval(t - seg.tStart).x;
+        }
+      }
+      return compiledSteps.length ? compiledSteps[compiledSteps.length - 1].endPos.x : ptData.baseX;
+    };
+
+    const yFn = (t) => {
+      if (t <= 0) return ptData.baseY;
+      for (const seg of compiledSteps) {
+        if (t >= seg.tStart && t <= seg.tEnd) {
+          return seg.posEval(t - seg.tStart).y;
+        }
+      }
+      return compiledSteps.length ? compiledSteps[compiledSteps.length - 1].endPos.y : ptData.baseY;
+    };
+
+    const opacityFn = (t) => {
+      if (t <= 0) return ptData.baseOpacity;
+      for (const seg of compiledSteps) {
+        if (t >= seg.tStart && t <= seg.tEnd) {
+          const p = t - seg.tStart;
+          return seg.startOp + (seg.endOp - seg.startOp) * p;
+        }
+      }
+      return compiledSteps.length ? compiledSteps[compiledSteps.length - 1].endOp : ptData.baseOpacity;
+    };
+
+    const pt = new Point(new ParametricPosition(xFn, yFn), opacityFn, ptData.text);
+    pt._editorId = ptData.id;
+    return pt;
+  });
+
+  updateGeneratedCode();
+}
+
+// ==========================================
+// 3. CODE GENERATOR
+// ==========================================
+function generateCodeString() {
+  const lines = [];
+  lines.push(`// Generated Points Configuration (steps: 1 to ${state.tMax}, speed: ${state.speed}x)`);
+  lines.push(`let points = [`);
+
+  state.points.forEach((ptData, idx) => {
+    let curX = ptData.baseX;
+    let curY = ptData.baseY;
+    const posBlocks = [];
+
+    ptData.steps.forEach((st, sIdx) => {
+      const tStart = sIdx;
+      const tEnd = sIdx + 1;
+      if (st.moveType === "swap") {
+        posBlocks.push(
+`      if (t >= ${tStart} && t <= ${tEnd}) {
+        let swap = createSwapPosition({x: ${st.targetX}, y: ${st.targetY}}, {x: ${curX}, y: ${curY}}, ${st.height});
+        return { x: swap.xFn(t - ${tStart}), y: swap.yFn(t - ${tStart}) };
+      }`
+        );
+        posBlocks.push(`      if (t > ${tEnd}) { cur = { x: ${st.targetX}, y: ${st.targetY} }; }`);
+        curX = st.targetX;
+        curY = st.targetY;
+      } else if (st.moveType === "line") {
+        posBlocks.push(
+`      if (t >= ${tStart} && t <= ${tEnd}) {
+        let p = t - ${tStart};
+        return { x: ${curX} + (${st.targetX} - (${curX})) * p, y: ${curY} + (${st.targetY} - (${curY})) * p };
+      }`
+        );
+        posBlocks.push(`      if (t > ${tEnd}) { cur = { x: ${st.targetX}, y: ${st.targetY} }; }`);
+        curX = st.targetX;
+        curY = st.targetY;
+      }
+    });
+
+    let curOp = ptData.baseOpacity;
+    const opBlocks = [];
+    ptData.steps.forEach((st, sIdx) => {
+      const tStart = sIdx;
+      const tEnd = sIdx + 1;
+      if (st.opType === "fadeIn" || st.opType === "fadeOut") {
+        const targetOp = st.opType === "fadeIn" ? 1 : 0;
+        opBlocks.push(
+`      if (t >= ${tStart} && t <= ${tEnd}) return ${curOp} + (${targetOp} - ${curOp}) * (t - ${tStart});`
+        );
+        opBlocks.push(`      if (t > ${tEnd}) curOp = ${targetOp};`);
+        curOp = targetOp;
+      }
+    });
+
+    const evalPosHelper = `(t) => {
+      let cur = { x: ${ptData.baseX}, y: ${ptData.baseY} };
+${posBlocks.join("\n")}
+      return cur;
+    }`;
+
+    lines.push(`  new Point(`);
+    lines.push(`    new ParametricPosition(`);
+    lines.push(`      (t) => (${evalPosHelper})(t).x,`);
+    lines.push(`      (t) => (${evalPosHelper})(t).y`);
+    lines.push(`    ),`);
+    lines.push(`    (t) => {`);
+    lines.push(`      let curOp = ${ptData.baseOpacity};`);
+    if (opBlocks.length) lines.push(opBlocks.join("\n"));
+    lines.push(`      return curOp;`);
+    lines.push(`    },`);
+    lines.push(`    ${JSON.stringify(ptData.text)}`);
+    lines.push(`  )${idx < state.points.length - 1 ? "," : ""}`);
+  });
+
+  lines.push(`];`);
+  return lines.join("\n");
+}
+
+function updateGeneratedCode() {
+  document.getElementById("code-output").value = generateCodeString();
+}
+
+// ==========================================
+// 4. UI RENDERING & DRAG-AND-DROP
+// ==========================================
+let dragContext = null; // { ptId, fromIdx }
+
+function renderSidebar() {
+  ensureStepLengths();
+  const container = document.getElementById("points-container");
+  container.innerHTML = "";
+
+  state.points.forEach((pt, pIdx) => {
+    const details = document.createElement("details");
+    details.className = "point-accordion" + (pt.id === state.selectedId ? " selected" : "");
+    if (state.openIds[pt.id]) details.open = true;
+
+    details.ontoggle = () => {
+      state.openIds[pt.id] = details.open;
+      if (details.open) {
+        state.selectedId = pt.id;
+        document.querySelectorAll(".point-accordion").forEach(el => el.classList.remove("selected"));
+        details.classList.add("selected");
+      }
+    };
+
+    const summary = document.createElement("summary");
+    summary.innerHTML = `
+      <div class="summary-left">
+        <span class="chevron">▶</span>
+        <span>Point #${pIdx + 1}: ${escapeHtml(pt.text || "(unnamed)")}</span>
+      </div>
+      <button class="danger small" data-del-pt="${pt.id}">Delete</button>
+    `;
+    details.appendChild(summary);
+
+    const body = document.createElement("div");
+    body.className = "point-body";
+
+    // Base properties row
+    const baseRow = document.createElement("div");
+    baseRow.className = "row";
+    baseRow.innerHTML = `
+      <label style="flex:1.4;">Label
+        <input type="text" data-pt="${pt.id}" data-field="text" value="${escapeHtml(pt.text)}">
+      </label>
+      <label>Start X
+        <input type="number" step="0.5" data-pt="${pt.id}" data-field="baseX" value="${pt.baseX}">
+      </label>
+      <label>Start Y
+        <input type="number" step="0.5" data-pt="${pt.id}" data-field="baseY" value="${pt.baseY}">
+      </label>
+      <label>Init α
+        <input type="number" step="0.1" min="0" max="1" data-pt="${pt.id}" data-field="baseOpacity" value="${pt.baseOpacity}">
+      </label>
+    `;
+    body.appendChild(baseRow);
+
+    // Step list (1 .. tMax) with drag and drop reordering
+    const stepList = document.createElement("div");
+    stepList.className = "step-list";
+
+    pt.steps.forEach((st, sIdx) => {
+      const stepNum = sIdx + 1;
+      const isBlank = st.moveType === "none" && st.opType === "none";
+
+      const stepRow = document.createElement("div");
+      stepRow.className = "step-row";
+      stepRow.draggable = true;
+      stepRow.dataset.ptId = pt.id;
+      stepRow.dataset.stepIdx = sIdx;
+
+      stepRow.addEventListener("dragstart", (e) => {
+        dragContext = { ptId: pt.id, fromIdx: sIdx };
+        stepRow.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+      });
+
+      stepRow.addEventListener("dragend", () => {
+        dragContext = null;
+        stepRow.classList.remove("dragging");
+        document.querySelectorAll(".step-row").forEach(r => r.classList.remove("drag-over"));
+      });
+
+      stepRow.addEventListener("dragover", (e) => {
+        if (!dragContext || dragContext.ptId !== pt.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        stepRow.classList.add("drag-over");
+      });
+
+      stepRow.addEventListener("dragleave", () => {
+        stepRow.classList.remove("drag-over");
+      });
+
+      stepRow.addEventListener("drop", (e) => {
+        e.preventDefault();
+        stepRow.classList.remove("drag-over");
+        if (!dragContext || dragContext.ptId !== pt.id) return;
+        const fromIdx = dragContext.fromIdx;
+        const toIdx = sIdx;
+        if (fromIdx === toIdx) return;
+
+        const [moved] = pt.steps.splice(fromIdx, 1);
+        pt.steps.splice(toIdx, 0, moved);
+        buildRuntimePoints();
+        renderSidebar();
+      });
+
+      let moveParamsHtml = "";
+      if (st.moveType === "swap" || st.moveType === "line") {
+        moveParamsHtml = `
+          <div class="row sub-params">
+            <label>Target X
+              <input type="number" step="0.5" data-step-pt="${pt.id}" data-step-idx="${sIdx}" data-field="targetX" value="${st.targetX}">
+            </label>
+            <label>Target Y
+              <input type="number" step="0.5" data-step-pt="${pt.id}" data-step-idx="${sIdx}" data-field="targetY" value="${st.targetY}">
+            </label>
+            ${st.moveType === "swap" ? `
+            <label>Arc Height
+              <input type="number" step="0.5" data-step-pt="${pt.id}" data-step-idx="${sIdx}" data-field="height" value="${st.height}">
+            </label>` : ""}
+          </div>
+        `;
+      }
+
+      stepRow.innerHTML = `
+        <div class="step-header">
+          <div class="drag-handle" title="Drag to move this action to another time step">
+            <span>☰</span>
+            <span class="step-badge">Step ${stepNum} (t: ${sIdx} → ${sIdx + 1})</span>
+          </div>
+          <span class="step-status">${isBlank ? "Blank (no change)" : "Active"}</span>
+        </div>
+        <div class="row">
+          <label>Movement
+            <select data-step-pt="${pt.id}" data-step-idx="${sIdx}" data-field="moveType">
+              <option value="none" ${st.moveType === "none" ? "selected" : ""}>None</option>
+              <option value="swap" ${st.moveType === "swap" ? "selected" : ""}>Swap To</option>
+              <option value="line" ${st.moveType === "line" ? "selected" : ""}>Line</option>
+            </select>
+          </label>
+          <label>Opacity
+            <select data-step-pt="${pt.id}" data-step-idx="${sIdx}" data-field="opType">
+              <option value="none" ${st.opType === "none" ? "selected" : ""}>None</option>
+              <option value="fadeIn" ${st.opType === "fadeIn" ? "selected" : ""}>Fade In</option>
+              <option value="fadeOut" ${st.opType === "fadeOut" ? "selected" : ""}>Fade Out</option>
+            </select>
+          </label>
+        </div>
+        ${moveParamsHtml}
+      `;
+
+      stepList.appendChild(stepRow);
+    });
+
+    body.appendChild(stepList);
+    details.appendChild(body);
+    container.appendChild(details);
+  });
+
+  bindSidebarEvents();
+}
+
+function bindSidebarEvents() {
+  // Delete point
+  document.querySelectorAll("[data-del-pt]").forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const id = Number(btn.dataset.delPt);
+      state.points = state.points.filter(p => p.id !== id);
+      delete state.openIds[id];
+      buildRuntimePoints();
+      renderSidebar();
+    };
+  });
+
+  // Base point fields
+  document.querySelectorAll("[data-pt]").forEach(inp => {
+    inp.onchange = () => {
+      const id = Number(inp.dataset.pt);
+      const field = inp.dataset.field;
+      const pt = state.points.find(p => p.id === id);
+      if (!pt) return;
+      pt[field] = field === "text" ? inp.value : Number(inp.value);
+      buildRuntimePoints();
+      renderSidebar();
+    };
+  });
+
+  // Step dropdowns and target inputs
+  document.querySelectorAll("[data-step-pt]").forEach(el => {
+    el.onchange = () => {
+      const id = Number(el.dataset.stepPt);
+      const idx = Number(el.dataset.stepIdx);
+      const field = el.dataset.field;
+      const pt = state.points.find(p => p.id === id);
+      if (!pt || !pt.steps[idx]) return;
+
+      if (field === "moveType" || field === "opType") {
+        pt.steps[idx][field] = el.value;
+      } else {
+        pt.steps[idx][field] = Number(el.value);
+      }
+      buildRuntimePoints();
+      renderSidebar();
+    };
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+// ==========================================
+// 5. TIMELINE & CANVAS DRAG CONTROLS
+// ==========================================
+const tMaxInput = document.getElementById("t-max");
+const tSpeedInput = document.getElementById("t-speed");
+const scrubber = document.getElementById("scrubber");
+const playPauseBtn = document.getElementById("play-pause-btn");
+const timeReadout = document.getElementById("time-readout");
+
+function syncTimelineBounds() {
+  const intMax = Math.max(1, Math.round(Number(tMaxInput.value) || 1));
+  state.tMax = intMax;
+  tMaxInput.value = intMax;
+  state.speed = Math.max(0.05, Number(tSpeedInput.value) || 1);
+  scrubber.min = 0;
+  scrubber.max = state.tMax;
+  if (progress < 0 || progress > state.tMax) progress = 0;
+  buildRuntimePoints();
+  renderSidebar();
+}
+
+tMaxInput.onchange = syncTimelineBounds;
+tSpeedInput.onchange = syncTimelineBounds;
+
+document.getElementById("add-point-btn").onclick = () => {
+  const id = state.nextId++;
+  const steps = Array.from({ length: state.tMax }, () => makeBlankStep());
+  state.points.push({
+    id,
+    text: "P" + id,
+    baseX: 0,
+    baseY: 0,
+    baseOpacity: 1,
+    steps
+  });
+  state.selectedId = id;
+  state.openIds[id] = true;
+  buildRuntimePoints();
+  renderSidebar();
+};
+
+playPauseBtn.onclick = () => {
+  state.playing = !state.playing;
+  playPauseBtn.textContent = state.playing ? "Pause" : "Play";
+};
+
+document.getElementById("reset-time-btn").onclick = () => {
+  progress = 0;
+  scrubber.value = progress;
+};
+
+scrubber.oninput = () => {
+  state.playing = false;
+  playPauseBtn.textContent = "Play";
+  progress = Number(scrubber.value);
+};
+
+document.getElementById("copy-code-btn").onclick = () => {
+  const ta = document.getElementById("code-output");
+  ta.select();
+  navigator.clipboard.writeText(ta.value);
+  const btn = document.getElementById("copy-code-btn");
+  btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy Code", 1200);
+};
+
+// Dragging points on canvas to adjust baseX / baseY
+let draggingPointId = null;
+
+function clientToWorld(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = ((clientX - rect.left) / rect.width) * canvas.width;
+  const cy = ((clientY - rect.top) / rect.height) * canvas.height;
+  let wx = (cx - canvas.width / 2) / (canvas.width / 10);
+  let wy = (canvas.height / 2 - cy) / (canvas.height / 10);
+  if (document.getElementById("snap-grid").checked) {
+    wx = Math.round(wx * 2) / 2;
+    wy = Math.round(wy * 2) / 2;
+  } else {
+    wx = Math.round(wx * 100) / 100;
+    wy = Math.round(wy * 100) / 100;
+  }
+  return { x: wx, y: wy };
+}
+
+canvas.addEventListener("mousedown", (e) => {
+  const world = clientToWorld(e.clientX, e.clientY);
+  let closest = null;
+  let minDist = 0.75;
+  points.forEach(pt => {
+    const d = Math.hypot(pt.pos.x - world.x, pt.pos.y - world.y);
+    if (d < minDist) {
+      minDist = d;
+      closest = pt._editorId;
+    }
+  });
+  if (closest !== null) {
+    draggingPointId = closest;
+    state.selectedId = closest;
+    state.openIds[closest] = true;
+    renderSidebar();
+  }
+});
+
+window.addEventListener("mousemove", (e) => {
+  if (draggingPointId === null) return;
+  const world = clientToWorld(e.clientX, e.clientY);
+  const ptData = state.points.find(p => p.id === draggingPointId);
+  if (ptData) {
+    ptData.baseX = world.x;
+    ptData.baseY = world.y;
+    buildRuntimePoints();
+    renderSidebar();
+  }
+});
+
+window.addEventListener("mouseup", () => {
+  draggingPointId = null;
+});
+
+// ==========================================
+// 6. RENDER LOOP
+// ==========================================
+function drawGrid() {
+  if (!document.getElementById("show-grid").checked) return;
+  ctx.save();
+  ctx.strokeStyle = "#e4e4e7";
+  ctx.lineWidth = 3;
+  const step = canvas.width / 10;
+  for (let i = 0; i <= 10; i++) {
+    const pos = i * step;
+    ctx.beginPath();
+    ctx.moveTo(pos, 0);
+    ctx.lineTo(pos, canvas.height);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, pos);
+    ctx.lineTo(canvas.width, pos);
+    ctx.stroke();
+  }
+  // Axes
+  ctx.strokeStyle = "#a1a1aa";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(canvas.width / 2, 0);
+  ctx.lineTo(canvas.width / 2, canvas.height);
+  ctx.moveTo(0, canvas.height / 2);
+  ctx.lineTo(canvas.width, canvas.height / 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+let lastFrameTime = performance.now();
+
+function animate(now) {
+  const dt = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+
+  if (state.playing) {
+    progress += dt * state.speed;
+    if (progress > state.tMax) {
+      progress = progress % state.tMax;
+    }
+    scrubber.value = progress;
+  }
+
+  timeReadout.textContent = `t = ${progress.toFixed(2)}`;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGrid();
+
+  ctx.font = "100px Arial";
+  ctx.fillStyle = "black";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  for (let pt of points) {
+    pt.draw();
+    if (pt._editorId === state.selectedId) {
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 6;
+      const sx = canvas.width / 2 + pt.pos.x * canvas.width / 10;
+      const sy = canvas.height / 2 - pt.pos.y * canvas.height / 10;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 85, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.font = "50px Arial";
+  ctx.fillStyle = "#3f3f46";
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(progress.toFixed(2), 50, 70);
+
+  requestAnimationFrame(animate);
+}
+
+// Initialize
+buildRuntimePoints();
+renderSidebar();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
