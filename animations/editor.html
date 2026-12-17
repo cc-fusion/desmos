@@ -538,7 +538,7 @@
         <div class="canvas-stage" id="canvasStage">
           <canvas id="animationCanvas" width="2000" height="2000"></canvas>
           <div class="canvas-overlay-bar">
-            <div class="canvas-time-badge" id="canvasTimeBadge">Time: 0.00 / 3</div>
+            <div class="canvas-time-badge" id="canvasTimeBadge">Time: 0.00 / 4</div>
             <div class="canvas-coords-hint" id="coordsHint">Grid: [-5, 5] &times; [-5, 5]</div>
           </div>
         </div>
@@ -548,10 +548,10 @@
         <button type="button" class="btn-transport" id="playStopBtn">&#9654; Play</button>
         <button type="button" class="btn-transport" id="loopBtn">&#8635; Loop</button>
         <div class="scrubber-wrap">
-          <input type="range" class="time-slider" id="timeSlider" min="0" max="3" step="0.01" value="0" />
+          <input type="range" class="time-slider" id="timeSlider" min="0" max="4" step="0.01" value="0" />
           <div class="time-ticks" id="timeTicks"></div>
         </div>
-        <div class="time-readout" id="timeReadout">0.00 / 3</div>
+        <div class="time-readout" id="timeReadout">0.00 / 4</div>
       </footer>
     </div>
 
@@ -561,7 +561,7 @@
         <div class="header-inputs-row">
           <div class="control-group">
             <label for="endTime">End Time</label>
-            <input type="number" id="endTime" value="3" min="1" max="20" />
+            <input type="number" id="endTime" value="4" min="1" max="20" />
           </div>
           <div class="control-group">
             <label for="speed">Speed</label>
@@ -573,13 +573,19 @@
           </div>
           <div class="control-group">
             <label for="fontSize">Font Size</label>
-            <input type="number" id="fontSize" value="96" min="12" max="300" step="4" />
+            <input type="number" id="fontSize" value="150" min="12" max="300" step="4" />
           </div>
         </div>
+
         <div class="header-toggles-row">
           <label class="checkbox-group">
             <input type="checkbox" id="showGrid" checked />
             Show grid
+          </label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="snapToGrid" checked />
+            Snap
+            <input type="number" id="snapStep" value="0.5" step="0.05" min="0.05" max="10" style="width: 62px; padding: 3px 6px;" title="Snap increment" />
           </label>
           <label class="checkbox-group">
             <input type="checkbox" id="onlyCurrentRange" />
@@ -647,25 +653,123 @@
 
     let points = [
       {
-        label: 'A',
-        startX: -2,
-        startY: 0,
-        opacity: 1,
-        segments: [
-          { movement: 'swap', moveX: 2, moveY: 0, arcHeight: 1.5, opacityEffect: 'none' },
-          { movement: 'none', moveX: 2, moveY: 0, arcHeight: 0, opacityEffect: 'none' },
-          { movement: 'swap', moveX: -2, moveY: 0, arcHeight: -1.5, opacityEffect: 'none' }
+        "label": "5",
+        "startX": -2,
+        "startY": 0,
+        "opacity": 1,
+        "segments": [
+          { "movement": "swap", "moveX": -4, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "swap", "moveX": -2, "moveY": 0, "arcHeight": 0, "opacityEffect": "fade out" },
+          { "movement": "none", "moveX": -2, "moveY": 0, "arcHeight": -1.5, "opacityEffect": "none" },
+          { "movement": "none", "moveX": -2, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" }
         ]
       },
       {
-        label: 'B',
-        startX: 2,
-        startY: 0,
-        opacity: 1,
-        segments: [
-          { movement: 'swap', moveX: -2, moveY: 0, arcHeight: -1.5, opacityEffect: 'none' },
-          { movement: 'none', moveX: -2, moveY: 0, arcHeight: 0, opacityEffect: 'fade out' },
-          { movement: 'none', moveX: -2, moveY: 0, arcHeight: 0, opacityEffect: 'fade in' }
+        "label": "=",
+        "startX": -1,
+        "startY": 0,
+        "opacity": 1,
+        "segments": [
+          { "movement": "none", "moveX": -2, "moveY": 0, "arcHeight": -1.5, "opacityEffect": "none" },
+          { "movement": "none", "moveX": -2, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "swap", "moveX": 0, "moveY": 0, "arcHeight": 0, "opacityEffect": "fade in" },
+          { "movement": "none", "moveX": 0, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" }
+        ]
+      },
+      {
+        "label": "x",
+        "startX": 0,
+        "startY": 0,
+        "opacity": 1,
+        "segments": [
+          { "movement": "none", "moveX": 0, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": 0, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "swap", "moveX": 1, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "swap", "moveX": -1, "moveY": 0, "arcHeight": -0.5, "opacityEffect": "none" }
+        ]
+      },
+      {
+        "label": "+",
+        "startX": 1,
+        "startY": 0,
+        "opacity": 1,
+        "segments": [
+          { "movement": "none", "moveX": 1, "moveY": 1, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": 1, "moveY": 1, "arcHeight": 0, "opacityEffect": "fade out" },
+          { "movement": "none", "moveX": 1, "moveY": 1, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": 1, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" }
+        ]
+      },
+      {
+        "label": "2",
+        "startX": 2,
+        "startY": 0,
+        "opacity": 1,
+        "segments": [
+          { "movement": "none", "moveX": 2, "moveY": 2, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "swap", "moveX": 1, "moveY": 0, "arcHeight": 0, "opacityEffect": "fade out" },
+          { "movement": "none", "moveX": 2, "moveY": 2, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": 2, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" }
+        ]
+      },
+      {
+        "label": "-",
+        "startX": -2,
+        "startY": 0,
+        "opacity": 0,
+        "segments": [
+          { "movement": "swap", "moveX": -3, "moveY": 0, "arcHeight": 0, "opacityEffect": "fade in" },
+          { "movement": "swap", "moveX": -2, "moveY": 0, "arcHeight": 0, "opacityEffect": "fade out" },
+          { "movement": "none", "moveX": -2, "moveY": -2, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": -2, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" }
+        ]
+      },
+      {
+        "label": "2",
+        "startX": -2,
+        "startY": 0,
+        "opacity": 0,
+        "segments": [
+          { "movement": "none", "moveX": -1, "moveY": -1, "arcHeight": 0, "opacityEffect": "fade in" },
+          { "movement": "none", "moveX": -1, "moveY": -1, "arcHeight": 0, "opacityEffect": "fade out" },
+          { "movement": "none", "moveX": -1, "moveY": -1, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": -2, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" }
+        ]
+      },
+      {
+        "label": "-",
+        "startX": 3,
+        "startY": 0,
+        "opacity": 0,
+        "segments": [
+          { "movement": "none", "moveX": 0, "moveY": 0, "arcHeight": 0, "opacityEffect": "fade in" },
+          { "movement": "swap", "moveX": 1, "moveY": 0, "arcHeight": 0, "opacityEffect": "fade out" },
+          { "movement": "none", "moveX": 0, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": 3, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" }
+        ]
+      },
+      {
+        "label": "2",
+        "startX": 4,
+        "startY": 0,
+        "opacity": 0,
+        "segments": [
+          { "movement": "none", "moveX": 1, "moveY": 1, "arcHeight": 0, "opacityEffect": "fade in" },
+          { "movement": "swap", "moveX": 1, "moveY": 0, "arcHeight": 0, "opacityEffect": "fade out" },
+          { "movement": "none", "moveX": 1, "moveY": 1, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": -1, "moveY": 0, "arcHeight": 1, "opacityEffect": "none" }
+        ]
+      },
+      {
+        "label": "3",
+        "startX": -2,
+        "startY": 0,
+        "opacity": 0,
+        "segments": [
+          { "movement": "none", "moveX": 2, "moveY": 2, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "none", "moveX": 2, "moveY": 2, "arcHeight": 0, "opacityEffect": "fade in" },
+          { "movement": "swap", "moveX": -1, "moveY": 0, "arcHeight": 0, "opacityEffect": "none" },
+          { "movement": "swap", "moveX": 1, "moveY": 0, "arcHeight": 0.5, "opacityEffect": "none" }
         ]
       }
     ];
@@ -682,6 +786,67 @@
     function getUnitScale() {
       return canvas.width / (getGridSize() * 2);
     }
+    const snapToGridCheckbox = document.getElementById('snapToGrid');
+    const snapStepInput = document.getElementById('snapStep');
+    snapToGridCheckbox.addEventListener('change', () => {
+    loadState();
+    snapStepInput.disabled = !snapToGridCheckbox.checked;
+    const initialGrid = getGridSize();
+    coordsHint.innerHTML = `Grid: [-${initialGrid}, ${initialGrid}] &times; [-${initialGrid}, ${initialGrid}]`;
+
+    renderTicks();
+    updateTimelineUI();
+    renderPoints();
+      saveState();
+    });
+
+    snapStepInput.addEventListener('input', saveState);
+
+    onlyCurrentRangeCheckbox.addEventListener('change', () => {
+      renderPoints();
+      saveState();
+    });
+
+    const STORAGE_KEY = 'animation_editor_state_v1';
+
+    function saveState() {
+      try {
+        const state = {
+          endTime: getEndTime(),
+          speed: Number(speedInput.value) || 1,
+          gridSize: getGridSize(),
+          fontSize: getFontSize(),
+          showGrid: showGridCheckbox.checked,
+          snapToGrid: snapToGridCheckbox.checked,
+          snapStep: Number(snapStepInput.value) || 0.5,
+          onlyCurrentRange: onlyCurrentRangeCheckbox.checked,
+          points
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not save state to localStorage:', err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const state = JSON.parse(raw);
+        if (state.endTime !== undefined) endTimeInput.value = state.endTime;
+        if (state.speed !== undefined) speedInput.value = state.speed;
+        if (state.gridSize !== undefined) gridSizeInput.value = state.gridSize;
+        if (state.fontSize !== undefined) fontSizeInput.value = state.fontSize;
+        if (state.showGrid !== undefined) showGridCheckbox.checked = state.showGrid;
+        if (state.snapToGrid !== undefined) snapToGridCheckbox.checked = state.snapToGrid;
+        if (state.snapStep !== undefined) snapStepInput.value = state.snapStep;
+        if (state.onlyCurrentRange !== undefined) onlyCurrentRangeCheckbox.checked = state.onlyCurrentRange;
+        if (Array.isArray(state.points)) points = state.points;
+      } catch (err) {
+        console.warn('Could not load state from localStorage:', err);
+      }
+    }
+
 
     /* --- Selection Management (Single Open Dropdown = Selected Point) --- */
     function selectPoint(idx, options = {}) {
@@ -1016,19 +1181,18 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       drawGrid();
-      // 1. Only show the motion path of the currently selected object at the current time
+      // 1. Show the motion path of the currently selected object at the current time
       drawCurrentTimeMotionPath();
-      // 2. Render movement endpoints BELOW the points
-      drawSelectedEndpointHandles();
 
       const baseFontSize = getFontSize();
       const apparentScale = 5 / getGridSize();
       const renderedFontSize = Math.max(10, baseFontSize * apparentScale);
 
-      // 3. Render all points on top of movement endpoints
+      // 2. Render all points
       const renderOrder = points
         .map((pt, idx) => ({ pt, idx }))
         .sort((a, b) => (a.idx === selectedPointIdx ? 1 : b.idx === selectedPointIdx ? -1 : 0));
+
 
       renderOrder.forEach(({ pt, idx }) => {
         const isSelected = idx === selectedPointIdx;
@@ -1079,6 +1243,7 @@
 
         ctx.restore();
       });
+      drawSelectedEndpointHandles();
     }
 
     /* --- Canvas Hit Testing & Handle-Only Dragging --- */
@@ -1130,18 +1295,20 @@
       return null;
     }
 
-        canvas.addEventListener('pointerdown', (e) => {
+    function applySnapping(val) {
+      if (!snapToGridCheckbox.checked) {
+        return Math.round(val * 100) / 100;
+      }
+      const step = Math.max(0.01, Number(snapStepInput.value) || 0.5);
+      const snapped = Math.round(val / step) * step;
+      return Number(snapped.toFixed(4));
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       const { cx, cy } = getPointerCanvasCoords(e);
 
-      // 1. Check points first so clicking an overlapped point selects it instead of dragging a handle
-      const hitPtIdx = hitTestPoint(cx, cy);
-      if (hitPtIdx !== null && hitPtIdx !== selectedPointIdx) {
-        selectPoint(hitPtIdx, { scrollIntoView: true });
-        return;
-      }
-
-      // 2. Check handles of the currently selected point (allows dragging a handle directly under the selected point itself)
+      // 1. Check handles of the currently selected point FIRST so overlapping handles win by default
       const hitHandle = hitTestSelectedHandles(cx, cy);
       if (hitHandle && selectedPointIdx !== null) {
         if (isPlaying) stopPlayback();
@@ -1156,10 +1323,15 @@
         return;
       }
 
-      // 3. Re-select/scroll if clicking the already-selected point with no handle under it, or deselect on empty space
+      // 2. Otherwise check if another point was clicked to select it
+      const hitPtIdx = hitTestPoint(cx, cy);
       if (hitPtIdx !== null) {
         selectPoint(hitPtIdx, { scrollIntoView: true });
-      } else if (selectedPointIdx !== null) {
+        return;
+      }
+
+      // 3. Deselect when clicking empty canvas space
+      if (selectedPointIdx !== null) {
         selectPoint(null);
       }
     });
@@ -1169,24 +1341,20 @@
       const { wx, wy } = canvasToWorld(cx, cy);
       const gridSize = getGridSize();
 
-      const roundCoord = (v) => Math.round(v * 10) / 10;
+      const rx = Math.max(-gridSize, Math.min(gridSize, applySnapping(wx)));
+      const ry = Math.max(-gridSize, Math.min(gridSize, applySnapping(wy)));
+      coordsHint.textContent = `Cursor: (${rx}, ${ry})`;
 
-      const rx = Math.max(-gridSize, Math.min(gridSize, roundCoord(wx)));
-      const ry = Math.max(-gridSize, Math.min(gridSize, roundCoord(wy)));
-      coordsHint.textContent = `Cursor: (${rx.toFixed(1)}, ${ry.toFixed(1)})`;
-
-            if (!activeHandleDrag) {
-        const hoverPt = hitTestPoint(cx, cy);
-        if (hoverPt !== null && hoverPt !== selectedPointIdx) {
-          canvas.style.cursor = 'pointer';
-        } else if (hitTestSelectedHandles(cx, cy)) {
+      if (!activeHandleDrag) {
+        if (hitTestSelectedHandles(cx, cy)) {
           canvas.style.cursor = 'grab';
+        } else if (hitTestPoint(cx, cy) !== null) {
+          canvas.style.cursor = 'pointer';
         } else {
-          canvas.style.cursor = hoverPt !== null ? 'pointer' : 'default';
+          canvas.style.cursor = 'default';
         }
         return;
       }
-
 
       const pt = points[activeHandleDrag.pointIdx];
       if (!pt) return;
@@ -1691,6 +1859,7 @@ const points = pointConfigs.map(cfg => new Point(cfg));`;
     }
 
     function updateExportCode() {
+      saveState();
       if (exportFormatSelect.value === 'js') {
         exportOutput.value = generateStandaloneJS();
         return;
@@ -1790,6 +1959,7 @@ const points = pointConfigs.map(cfg => new Point(cfg));`;
     endTimeInput.addEventListener('change', () => {
       const end = getEndTime();
       if (currentTime > end) currentTime = end;
+
       renderTicks();
       updateTimelineUI();
       renderPoints();
@@ -1802,6 +1972,11 @@ const points = pointConfigs.map(cfg => new Point(cfg));`;
       copyBtn.textContent = 'Copied!';
       setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
     });
+
+    loadState();
+    snapStepInput.disabled = !snapToGridCheckbox.checked;
+    const initialGrid = getGridSize();
+    coordsHint.innerHTML = `Grid: [-${initialGrid}, ${initialGrid}] &times; [-${initialGrid}, ${initialGrid}]`;
 
     renderTicks();
     updateTimelineUI();
