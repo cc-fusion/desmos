@@ -19,27 +19,24 @@
       --accent-hover: #1d4ed8;
       --danger: #dc2626;
     }
-
+    [hidden] { display: none !important; }
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
     body {
       background: var(--bg-app);
       color: var(--text-main);
       height: 100vh;
       overflow: hidden;
     }
-
     .app-layout {
       display: flex;
       height: 100vh;
       width: 100vw;
     }
-
     /* Left Column: Canvas + Bottom Timeline Bar */
     .left-column {
       flex: 1;
@@ -48,9 +45,9 @@
       height: 100%;
       min-width: 0;
     }
-
     .canvas-area {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -60,7 +57,6 @@
       background-color: #e5e7eb;
       overflow: hidden;
     }
-
     .canvas-stage {
       position: relative;
       height: 100%;
@@ -73,13 +69,12 @@
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
       overflow: hidden;
     }
-
     canvas#animationCanvas {
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: none;
     }
-
     .canvas-overlay-bar {
       position: absolute;
       top: 12px;
@@ -90,7 +85,6 @@
       align-items: center;
       pointer-events: none;
     }
-
     .canvas-time-badge {
       font-size: 0.8rem;
       font-weight: 600;
@@ -101,7 +95,6 @@
       border-radius: 999px;
       backdrop-filter: blur(4px);
     }
-
     .canvas-coords-hint {
       font-size: 0.74rem;
       color: var(--text-muted);
@@ -111,7 +104,6 @@
       border-radius: 999px;
       font-family: monospace;
     }
-
     /* Bottom Timeline Scrubber Bar */
     .timeline-bar {
       background: var(--bg-sidebar);
@@ -122,7 +114,6 @@
       gap: 12px;
       flex-shrink: 0;
     }
-
     .btn-transport {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -138,32 +129,27 @@
       transition: all 0.15s;
       white-space: nowrap;
     }
-
     .btn-transport:hover {
       background: #eef2ff;
       border-color: var(--accent);
       color: var(--accent);
     }
-
     .btn-transport.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
     }
-
     .scrubber-wrap {
       flex: 1;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
-
     .time-slider {
       width: 100%;
       cursor: pointer;
       accent-color: var(--accent);
     }
-
     .time-ticks {
       display: flex;
       justify-content: space-between;
@@ -172,7 +158,6 @@
       padding: 0 2px;
       user-select: none;
     }
-
     .time-readout {
       font-family: monospace;
       font-size: 0.85rem;
@@ -182,7 +167,6 @@
       text-align: right;
       white-space: nowrap;
     }
-
     /* Right Sidebar */
     .editor-sidebar {
       width: 440px;
@@ -193,7 +177,6 @@
       flex-direction: column;
       height: 100%;
     }
-
     .sidebar-header {
       padding: 14px 16px;
       border-bottom: 1px solid var(--border);
@@ -203,13 +186,11 @@
       background: var(--bg-card);
       flex-shrink: 0;
     }
-
     .header-inputs-row {
       display: flex;
       align-items: flex-end;
       gap: 12px;
     }
-
     .header-toggles-row {
       display: flex;
       flex-wrap: wrap;
@@ -218,14 +199,12 @@
       padding-top: 4px;
       border-top: 1px solid var(--border-subtle);
     }
-
     .control-group {
       display: flex;
       flex-direction: column;
       gap: 4px;
       flex: 1;
     }
-
     .control-group label {
       font-size: 0.72rem;
       text-transform: uppercase;
@@ -233,7 +212,6 @@
       color: var(--text-muted);
       font-weight: 600;
     }
-
     input[type="text"],
     input[type="number"],
     select {
@@ -246,13 +224,11 @@
       font-size: 0.85rem;
       outline: none;
     }
-
     input:focus,
     select:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
     }
-
     .checkbox-group {
       display: flex;
       align-items: center;
@@ -263,21 +239,89 @@
       white-space: nowrap;
       color: var(--text-main);
     }
-
-    /* Single scrollable container for points + exported code */
+    /* ---- Sidebar views (drill-down) ---- */
+    .sidebar-view-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+    .btn-back {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-back:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .view-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
     .sidebar-scroll-area {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .view {
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-
-    .sidebar-scroll-area h3 { font-size: .95rem; margin-bottom: 8px; }
-    details > summary { cursor:pointer; font-weight:700; padding:8px; }
-    .animation-list { display:flex; flex-direction:column; gap:8px; padding:8px; }
-    .add-animation { width:100%; }
+    .root-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .menu-nav-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .menu-nav-btn small {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .menu-nav-btn:hover {
+      border-color: var(--accent);
+      background: #eff6ff;
+      color: var(--accent);
+    }
+    .menu-nav-arrow {
+      font-size: 1.4rem;
+      color: var(--text-muted);
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
     .btn {
       background: var(--accent);
       color: #ffffff;
@@ -289,11 +333,20 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-
     .btn:hover {
       background: var(--accent-hover);
     }
-
+    .btn:disabled,
+    .btn:disabled:hover {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .btn-small {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
     .btn-add-point {
       width: 100%;
       display: flex;
@@ -301,33 +354,56 @@
       justify-content: center;
       gap: 6px;
     }
-
-    /* Point Collapsible Card (Custom Accordion to avoid async <details> toggle bugs) */
+    /* Sticky action bar (Points view "+ Add Point") */
+    .sticky-action {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--bg-sidebar);
+      margin: -16px -16px 0 -16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .coord-pair {
+      display: flex;
+      gap: 4px;
+    }
+    /* ---- Points ---- */
     .point-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
+      scroll-margin-top: 72px;
+      scroll-margin-bottom: 12px;
       transition: border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
     }
-
     .point-card.selected-point {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
     }
-
     .point-card.dragging-card {
       opacity: 0.5;
     }
-
     .point-card.drag-over-top {
       border-top: 3px solid var(--accent);
     }
-
     .point-card.drag-over-bottom {
       border-bottom: 3px solid var(--accent);
     }
-
     .point-header {
       padding: 12px;
       display: flex;
@@ -341,18 +417,24 @@
       background: var(--bg-card);
       transition: background 0.15s, color 0.15s;
     }
-
     .point-card.selected-point > .point-header {
       background: #eff6ff;
       color: var(--accent);
     }
-
     .point-title-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
-
+    .select-checkbox {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
     .drag-handle {
       cursor: grab;
       color: var(--text-muted);
@@ -363,41 +445,24 @@
       display: inline-flex;
       align-items: center;
     }
-
     .drag-handle:hover {
       background: rgba(0, 0, 0, 0.06);
       color: var(--text-main);
     }
-
     .drag-handle:active {
       cursor: grabbing;
     }
-
-    .selected-badge {
-      font-size: 0.68rem;
-      background: var(--accent);
-      color: #ffffff;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
     .chevron {
       display: inline-block;
       font-size: 0.75rem;
       transition: transform 0.15s ease;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
-
-    .point-card.selected-point .chevron {
-      color: var(--accent);
-    }
-
-    .point-card.is-open .chevron {
+    .point-card.is-open .chevron,
+    .anim-card.is-open .chevron {
       transform: rotate(90deg);
     }
-
     .point-body {
       display: none;
       padding: 10px 12px 12px 12px;
@@ -405,11 +470,9 @@
       gap: 10px;
       border-top: 1px solid var(--border-subtle);
     }
-
     .point-card.is-open .point-body {
       display: flex;
     }
-
     .btn-remove {
       background: transparent;
       border: none;
@@ -418,50 +481,43 @@
       font-size: 0.8rem;
       padding: 2px 6px;
       border-radius: 4px;
+      flex-shrink: 0;
     }
-
     .btn-remove:hover {
       color: var(--danger);
       background: rgba(220, 38, 38, 0.08);
     }
-
-    .coord-pair {
-      display: flex;
-      gap: 4px;
-    }
-
-    .time-segments-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 10px;
-    }
-
+    /* ---- Animations ---- */
     .time-segment {
       background: var(--bg-subcard);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
-
     .time-segment.active-segment {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
-
-    .segment-title {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
+    .segment-sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--bg-subcard);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 6px 6px 0 0;
     }
-
+    .segment-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .active-pill {
       font-size: 0.68rem;
       background: rgba(37, 99, 235, 0.12);
@@ -470,14 +526,94 @@
       border-radius: 999px;
       font-weight: 700;
     }
-
-    .segment-row-2col {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
+    .animation-list {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
+      padding: 10px;
     }
-
-    /* Export Section (inside scrollable flow) */
+    .animation-list:empty {
+      display: none;
+    }
+    .anim-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      scroll-margin-top: 60px;
+      scroll-margin-bottom: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .anim-card.placeholder {
+      border-style: dashed;
+      border-color: var(--accent);
+    }
+    /* Animations belonging to the currently selected point */
+    .anim-card.selected-anim {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+    }
+    .anim-card.selected-anim > .anim-header {
+      background: #eff6ff;
+      color: var(--accent);
+    }
+    .anim-card.selected-anim .chevron {
+      color: var(--accent);
+    }
+    .anim-card.flash {
+      animation: cardFlash 1.1s ease-out;
+    }
+    @keyframes cardFlash {
+      0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+      30%  { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.35); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    .anim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .anim-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .anim-name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ph-select {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      cursor: pointer;
+    }
+    .anim-body {
+      display: none;
+      padding: 10px;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-subcard);
+    }
+    .anim-card.is-open .anim-body {
+      display: flex;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    /* Export Section (root view) */
     .export-section {
       margin-top: 6px;
       padding-top: 14px;
@@ -486,13 +622,11 @@
       flex-direction: column;
       gap: 8px;
     }
-
     .export-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-
     .export-header span {
       font-size: 0.75rem;
       text-transform: uppercase;
@@ -500,24 +634,20 @@
       font-weight: 600;
       color: var(--text-muted);
     }
-
     .export-actions {
       display: flex;
       gap: 6px;
       align-items: center;
     }
-
     .export-format-select {
       padding: 3px 6px;
       font-size: 0.76rem;
       width: auto;
     }
-
     .btn-copy {
       padding: 4px 10px;
       font-size: 0.78rem;
     }
-
     .export-box {
       width: 100%;
       height: 160px;
@@ -531,44 +661,19 @@
       resize: vertical;
       outline: none;
     }
-
-    .sidebar-root-view .export-section{margin-top:auto;}
-    .sidebar-root-view,.sidebar-subview{display:flex;flex-direction:column;gap:12px;min-height:100%;}
-    .sidebar-root-view[hidden],.sidebar-subview[hidden]{display:none;}
-    .sidebar-nav-button{width:100%;min-height:72px;padding:16px 18px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;color:var(--text-main);font-size:1.05rem;font-weight:750;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;}
-    .sidebar-nav-button:hover{border-color:var(--accent);background:#eff6ff;color:var(--accent);}
-    .sidebar-subview-header{position:sticky;top:-16px;z-index:20;margin:-16px -16px 4px;padding:12px 16px;background:var(--bg-sidebar);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;}
-    .sidebar-subview-header h2{font-size:1rem;margin:0;}
-    .back-button{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:.88rem;cursor:pointer;padding:7px 4px;}
-    .point-header{gap:8px;}
-    .point-select{appearance:none;flex:0 0 18px;width:18px;height:18px;margin:0;border:2px solid #94a3b8;border-radius:4px;background:#fff;cursor:pointer;display:grid;place-items:center;}
-    .point-select:checked{background:var(--accent);border-color:var(--accent);}
-    .point-select:checked::after{content:'✓';color:white;font-size:13px;font-weight:800;line-height:1;}
-    .point-header-main{display:flex;align-items:center;gap:8px;flex:1;min-width:0;}
-    .point-body{display:none!important;}
-    .point-card.is-open .point-body{display:flex!important;}
-    .point-identity-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-    .point-identity-row label{min-width:0;}
-    .point-init-fields{display:grid;grid-template-columns:1fr;gap:8px;}
-    .animation-time-group{padding:0;gap:0;overflow:visible;}
-    .animation-time-header{position:sticky;top:0;z-index:8;background:var(--bg-sidebar);padding:9px 10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;}
-    .animation-time-header strong{font-size:.82rem;color:var(--text-main);}
-    .animation-time-header .add-animation{width:auto;white-space:nowrap;padding:6px 10px;}
-    .add-animation:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed;}
-    .animation-list{padding:10px;}
-    .animation-card{padding:0;gap:0;overflow:visible;}
-    .animation-card[open]{padding-bottom:10px;}
-    .animation-card-header{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;cursor:pointer;}
-    .animation-card-header::-webkit-details-marker{display:none;}
-    .animation-card-title{display:flex;align-items:center;gap:8px;min-width:0;flex:1;font-size:.84rem;font-weight:700;}
-    .animation-card .animation-fields{padding:0 10px;display:flex;flex-direction:column;gap:8px;}
-    .animation-select{max-width:100%;font-size:.82rem;}
-    .animation-card .btn-remove{flex:none;}
-
   </style>
+  <script>
+    window.MathJax = {
+      startup: {
+        pageReady: () => MathJax.startup.defaultPageReady().then(() => {
+          if (typeof renderCanvas === 'function') renderCanvas();
+        })
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
 </head>
 <body>
-
   <div class="app-layout">
     <!-- Left Column: Canvas + Bottom Timeline Bar -->
     <div class="left-column">
@@ -581,7 +686,6 @@
           </div>
         </div>
       </main>
-
       <footer class="timeline-bar">
         <button type="button" class="btn-transport" id="playStopBtn">&#9654; Play</button>
         <button type="button" class="btn-transport" id="loopBtn">&#8635; Loop</button>
@@ -592,9 +696,8 @@
         <div class="time-readout" id="timeReadout">0.00 / 4</div>
       </footer>
     </div>
-
     <!-- Right Sidebar -->
-    <aside class="editor-sidebar">
+    <aside class="editor-sidebar" id="editorSidebar">
       <div class="sidebar-header">
         <div class="header-inputs-row">
           <div class="control-group">
@@ -614,7 +717,6 @@
             <input type="number" id="fontSize" value="150" min="12" max="300" step="4" />
           </div>
         </div>
-
         <div class="header-toggles-row">
           <label class="checkbox-group">
             <input type="checkbox" id="showGrid" checked />
@@ -630,38 +732,53 @@
           </label>
         </div>
       </div>
-
-      <div class="sidebar-scroll-area">
-        <section class="sidebar-root-view" id="sidebarRootView">
-          <button class="sidebar-nav-button" type="button" data-open-view="points"><span>Points</span><span aria-hidden="true">›</span></button>
-          <button class="sidebar-nav-button" type="button" data-open-view="animations"><span>Animations</span><span aria-hidden="true">›</span></button>
+      <!-- Sub-menu header (only visible inside Points / Animations) -->
+      <div class="sidebar-view-header" id="subHeader" hidden>
+        <button type="button" class="btn-back" id="backBtn">&larr; Back</button>
+        <span class="view-title" id="viewTitle"></span>
+      </div>
+      <div class="sidebar-scroll-area" id="sidebarScroll">
+        <!-- ROOT VIEW -->
+        <div class="view" id="viewRoot">
+          <div class="root-menu">
+            <button type="button" class="menu-nav-btn" id="openPointsBtn">
+              <span>Points<small id="pointsCount">0 points</small></span>
+              <span class="menu-nav-arrow">&rsaquo;</span>
+            </button>
+            <button type="button" class="menu-nav-btn" id="openAnimationsBtn">
+              <span>Animations<small id="animCount">0 active</small></span>
+              <span class="menu-nav-arrow">&rsaquo;</span>
+            </button>
+          </div>
           <div class="export-section">
-          <div class="export-header">
-            <span>Exported Code</span>
-            <div class="export-actions">
-              <select id="exportFormat" class="export-format-select" title="Export format">
-                <option value="js">Canvas JS</option>
-                <option value="json">JSON State</option>
-              </select>
-              <button class="btn btn-copy" id="copyBtn">Copy</button>
+            <div class="export-header">
+              <span>Exported Code</span>
+              <div class="export-actions">
+                <select id="exportFormat" class="export-format-select" title="Export format">
+                  <option value="js">Canvas JS</option>
+                  <option value="json">JSON State</option>
+                </select>
+                <button class="btn btn-copy" id="copyBtn">Copy</button>
+              </div>
             </div>
+            <textarea class="export-box" id="exportOutput" readonly></textarea>
           </div>
-          <textarea class="export-box" id="exportOutput" readonly></textarea>
+        </div>
+        <!-- POINTS VIEW -->
+        <div class="view" id="viewPoints" hidden>
+          <div class="sticky-action">
+            <button class="btn btn-add-point" id="addPointBtn">+ Add Point</button>
           </div>
-        </section>
-        <section class="sidebar-subview" id="pointsView" hidden>
-          <div class="sidebar-subview-header"><button type="button" class="back-button" data-back>← Back</button><h2>Points</h2></div>
-          <button class="btn btn-add-point" id="addPointBtn">+ Add Point</button>
-          <div id="pointsContainer" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"></div>
-        </section>
-        <section class="sidebar-subview" id="animationsView" hidden>
-          <div class="sidebar-subview-header"><button type="button" class="back-button" data-back>← Back</button><h2>Animations</h2></div>
-          <div id="animationsContainer" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
-        </section>
+          <div id="pointsContainer" class="stack"></div>
+        </div>
+        <!-- ANIMATIONS VIEW -->
+        <div class="view" id="viewAnimations" hidden>
+          <div id="animationsContainer" class="stack"></div>
+        </div>
       </div>
     </aside>
   </div>
-
+  
   <script>
     const endTimeInput = document.getElementById('endTime');
     const speedInput = document.getElementById('speed');
@@ -670,39 +787,53 @@
     const showGridCheckbox = document.getElementById('showGrid');
     const displayModeSelect = document.getElementById('displayMode');
     const animationsContainer = document.getElementById('animationsContainer');
-    let hoveredPointIdx = null, hoveredHandleRole = null;
     const canvas = document.getElementById('animationCanvas');
     const ctx = canvas.getContext('2d');
     const canvasTimeBadge = document.getElementById('canvasTimeBadge');
     const coordsHint = document.getElementById('coordsHint');
-
     const playStopBtn = document.getElementById('playStopBtn');
     const loopBtn = document.getElementById('loopBtn');
     const timeSlider = document.getElementById('timeSlider');
     const timeTicks = document.getElementById('timeTicks');
     const timeReadout = document.getElementById('timeReadout');
-
     const addPointBtn = document.getElementById('addPointBtn');
     const pointsContainer = document.getElementById('pointsContainer');
     const exportOutput = document.getElementById('exportOutput');
     const exportFormatSelect = document.getElementById('exportFormat');
     const copyBtn = document.getElementById('copyBtn');
-
+    const viewRoot = document.getElementById('viewRoot');
+    const viewPoints = document.getElementById('viewPoints');
+    const viewAnimations = document.getElementById('viewAnimations');
+    const subHeader = document.getElementById('subHeader');
+    const viewTitle = document.getElementById('viewTitle');
+    const sidebarScroll = document.getElementById('sidebarScroll');
+    const editorSidebar = document.getElementById('editorSidebar');
+    const pointsCountEl = document.getElementById('pointsCount');
+    const animCountEl = document.getElementById('animCount');
     let currentTime = 0;
     let isPlaying = false;
     let isLooping = false;
     let lastTimestamp = null;
     let rafId = null;
     let lastSegmentIndex = 0;
-
-    // Single source of truth: selectedPointIdx is also the ONLY open dropdown
-    let selectedPointIdx = null;
-    let pendingAnimations = [];
-    let currentSidebarView = "root";
-    let hoverRafId = null;
+    // Single source of truth: selectedPointIdx is the ONLY selected point (single-select checkbox)
+    let selectedPointIdx = 0;
     let activeHandleDrag = null;
     let draggedCardIdx = null;
-
+    let sidebarView = 'root';
+    // Hover state (object reference, so reorders/removals can never leave a stale index behind)
+    let hoveredPoint = null;
+    let hoverSource = null;          // 'canvas' | 'card'
+    let hoveredHandleRole = null;
+    let lastPointerCanvas = null;    // last pointer position over the canvas (canvas coords)
+    // UI-only state (not persisted, not exported)
+    const openPoints = new WeakSet();     // point objects whose card body is expanded (multi-expand)
+    const collapsedAnims = new WeakSet(); // segment / placeholder objects whose animation card is collapsed
+    let placeholders = [];                // unassigned animation cards: { id, si }
+    let phCounter = 0;
+    const hoverProgress = new WeakMap();  // point object -> 0..1 eased hover amount
+    let hoverRafId = null;
+    let hoverLast = 0;
     let points = [
       {
         "label": "5",
@@ -825,33 +956,30 @@
         ]
       }
     ];
-
-    normalizePoints();
     /* --- Grid & Font Helpers --- */
     function getGridSize() {
       return Math.min(50, Math.max(1, Math.round(Number(gridSizeInput.value) || 5)));
     }
-
     function getFontSize() {
       return Math.min(300, Math.max(12, Number(fontSizeInput.value) || 96));
     }
-
     function getUnitScale() {
       return canvas.width / (getGridSize() * 2);
+    }
+    function resetCoordsHint() {
+      const g = getGridSize();
+      coordsHint.innerHTML = `Grid: [-${g}, ${g}] &times; [-${g}, ${g}]`;
     }
     const snapToGridCheckbox = document.getElementById('snapToGrid');
     const snapStepInput = document.getElementById('snapStep');
     snapToGridCheckbox.addEventListener('change', () => {
       snapStepInput.disabled = !snapToGridCheckbox.checked;
+      resetCoordsHint();
       saveState();
     });
-
     snapStepInput.addEventListener('input', saveState);
-
     displayModeSelect.addEventListener('change', () => { renderCanvas(); updateExportCode(); });
-
     const STORAGE_KEY = 'animation_editor_state_v1';
-
     function saveState() {
       try {
         const state = {
@@ -863,15 +991,13 @@
           snapToGrid: snapToGridCheckbox.checked,
           snapStep: Number(snapStepInput.value) || 0.5,
           displayMode: displayModeSelect.value,
-          points,
-          pendingAnimations
+          points
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
         console.warn('Could not save state to localStorage:', err);
       }
     }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -885,24 +1011,42 @@
         if (state.snapToGrid !== undefined) snapToGridCheckbox.checked = state.snapToGrid;
         if (state.snapStep !== undefined) snapStepInput.value = state.snapStep;
         if (state.displayMode) displayModeSelect.value = state.displayMode;
-        if (Array.isArray(state.points)) points = state.points;
-        if (Array.isArray(state.pendingAnimations)) pendingAnimations = state.pendingAnimations;
+        if (Array.isArray(state.points)) {
+          points = state.points.filter(p => p && typeof p === 'object');
+        }
       } catch (err) {
         console.warn('Could not load state from localStorage:', err);
       }
     }
-
-
-    /* --- Selection Management (Single Open Dropdown = Selected Point) --- */
+    /* --- Sidebar Drill-Down Navigation --- */
+    function showSidebarView(view) {
+      sidebarView = view;
+      viewRoot.hidden = view !== 'root';
+      viewPoints.hidden = view !== 'points';
+      viewAnimations.hidden = view !== 'animations';
+      subHeader.hidden = view === 'root';
+      viewTitle.textContent = view === 'points' ? 'Points' : view === 'animations' ? 'Animations' : '';
+      sidebarScroll.scrollTop = 0;
+    }
+    document.getElementById('openPointsBtn').addEventListener('click', () => showSidebarView('points'));
+    document.getElementById('openAnimationsBtn').addEventListener('click', () => showSidebarView('animations'));
+    document.getElementById('backBtn').addEventListener('click', () => showSidebarView('root'));
+    function updateRootCounts() {
+      const n = points.length;
+      pointsCountEl.textContent = `${n} point${n === 1 ? '' : 's'}`;
+      let active = placeholders.length;
+      points.forEach(pt => pt.segments.forEach(seg => { if (seg && seg.enabled) active++; }));
+      animCountEl.textContent = `${active} active`;
+    }
+    /* --- Selection Management (single-select checkbox = selected point) --- */
     function selectPoint(idx, options = {}) {
-      if (idx === null || idx < 0 || idx >= points.length) {
+      if (idx === null || idx === undefined || idx < 0 || idx >= points.length) {
         selectedPointIdx = null;
       } else {
         selectedPointIdx = idx;
       }
       renderPoints();
       renderCanvas();
-
       if (selectedPointIdx !== null && options.scrollIntoView) {
         const card = pointsContainer.querySelector(`[data-card-p="${selectedPointIdx}"]`);
         if (card) {
@@ -910,7 +1054,6 @@
         }
       }
     }
-
     /* --- Parametric Math & Engine --- */
     class ParametricPosition {
       constructor(xFn, yFn) {
@@ -921,83 +1064,68 @@
         return { x: this.xFn(p), y: this.yFn(p) };
       }
     }
-
     function createSwapPosition(B, A, h) {
       const dx = B.x - A.x;
       const dy = B.y - A.y;
       const halfDist = Math.hypot(dx, dy) / 2;
-
       const angle = Math.atan2(dy, dx);
       const cosA = Math.cos(angle);
       const sinA = Math.sin(angle);
-
       const midX = (A.x + B.x) / 2;
       const midY = (A.y + B.y) / 2;
-
       const xFn = (p) => {
         const phase = Math.PI * p;
         const localX = halfDist * Math.cos(phase);
         const localY = -h * Math.sin(phase);
         return localX * cosA - localY * sinA + midX;
       };
-
       const yFn = (p) => {
         const phase = Math.PI * p;
         const localX = halfDist * Math.cos(phase);
         const localY = -h * Math.sin(phase);
         return localX * sinA + localY * cosA + midY;
       };
-
       return new ParametricPosition(xFn, yFn);
     }
-
     function evaluatePointAtTime(pt, t) {
       let x = Number(pt.startX) || 0;
       let y = Number(pt.startY) || 0;
-      let opacity = Math.min(1, Math.max(0, Number(pt.opacity) ?? 1));
-
+      const rawOpacity = Number(pt.opacity);
+      let opacity = Number.isFinite(rawOpacity) ? Math.min(1, Math.max(0, rawOpacity)) : 1;
       const steps = pt.segments.length;
       const clampedT = Math.max(0, Math.min(steps, t));
-
       for (let s = 0; s < steps; s++) {
         const seg = pt.segments[s];
         const segStart = s;
         const segEnd = s + 1;
-
         if (clampedT <= segStart) {
           break;
         }
-
         const p = Math.min(1, Math.max(0, clampedT - segStart));
         const startPos = { x, y };
         const endPos = { x: Number(seg.moveX) || 0, y: Number(seg.moveY) || 0 };
         const h = Number(seg.arcHeight) || 0;
-
         if (seg.movement === 'swap') {
           const swapPos = createSwapPosition(startPos, endPos, h);
           const evaluated = swapPos.eval(p);
           x = evaluated.x;
           y = evaluated.y;
         }
-
         if (seg.opacityEffect === 'fade in') {
           opacity = opacity + (1 - opacity) * p;
         } else if (seg.opacityEffect === 'fade out') {
           opacity = opacity * (1 - p);
         }
-
         if (clampedT < segEnd) {
           break;
         }
       }
-
       return {
         x,
         y,
         opacity: Math.min(1, Math.max(0, opacity))
       };
     }
-
     /* --- Current Time Segment Info & Draggable Handles for Selected Point --- */
     function getSelectedCurrentSegmentInfo() {
       if (selectedPointIdx === null || !points[selectedPointIdx]) return null;
@@ -1005,10 +1133,8 @@
       const activeIdx = getCurrentSegmentIndex();
       const seg = pt.segments[activeIdx];
       if (!seg) return null;
-
       // Position at the start of activeIdx (t = activeIdx)
       const startState = evaluatePointAtTime(pt, activeIdx);
-
       return {
         pt,
         activeIdx,
@@ -1020,14 +1146,11 @@
         arcHeight: Number(seg.arcHeight) || 0
       };
     }
-
     function getSelectedPointHandles() {
       const info = getSelectedCurrentSegmentInfo();
       if (!info) return [];
-
       const handles = [];
-
-      // Start handle: at Time 0 it edits startX/startY; at later segments it edits the previous segment's moveX/moveY if that segment was 'swap', or startX/startY if no prior swap occurred.
+      // Start handle: at Time 0 it edits startX/startY; at later segments it edits the previous swap's moveX/moveY, or startX/startY if no prior swap occurred.
       let startTarget = { type: 'start' };
       if (info.activeIdx > 0) {
         for (let s = info.activeIdx - 1; s >= 0; s--) {
@@ -1037,7 +1160,6 @@
           }
         }
       }
-
       handles.push({
         role: 'start',
         target: startTarget,
@@ -1045,7 +1167,6 @@
         wx: info.startX,
         wy: info.startY
       });
-
       // Destination endpoint handle for the current time segment if it has movement
       if (info.seg.movement === 'swap') {
         handles.push({
@@ -1056,10 +1177,8 @@
           wy: info.endY
         });
       }
-
       return handles;
     }
-
     /* --- Canvas Rendering --- */
     function worldToCanvas(wx, wy) {
       const unit = getUnitScale();
@@ -1068,7 +1187,6 @@
         cy: canvas.height / 2 - wy * unit
       };
     }
-
     function canvasToWorld(cx, cy) {
       const unit = getUnitScale();
       return {
@@ -1076,18 +1194,14 @@
         wy: (canvas.height / 2 - cy) / unit
       };
     }
-
     function drawGrid() {
       if (!showGridCheckbox.checked) return;
-
       const gridSize = getGridSize();
       const unit = getUnitScale();
       const halfW = canvas.width / 2;
       const halfH = canvas.height / 2;
       const labelStep = Math.max(1, Math.ceil(gridSize / 10));
-
       ctx.save();
-
       // Minor grid lines (every 0.5 units when grid size is compact)
       if (gridSize <= 12) {
         ctx.strokeStyle = '#f1f5f9';
@@ -1100,14 +1214,12 @@
           ctx.moveTo(px, 0);
           ctx.lineTo(px, canvas.height);
           ctx.stroke();
-
           ctx.beginPath();
           ctx.moveTo(0, py);
           ctx.lineTo(canvas.width, py);
           ctx.stroke();
         }
       }
-
       // Major integer grid lines
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 3;
@@ -1119,13 +1231,11 @@
         ctx.moveTo(px, 0);
         ctx.lineTo(px, canvas.height);
         ctx.stroke();
-
         ctx.beginPath();
         ctx.moveTo(0, py);
         ctx.lineTo(canvas.width, py);
         ctx.stroke();
       }
-
       // Primary X and Y axes
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 5;
@@ -1133,12 +1243,10 @@
       ctx.moveTo(halfW, 0);
       ctx.lineTo(halfW, canvas.height);
       ctx.stroke();
-
       ctx.beginPath();
       ctx.moveTo(0, halfH);
       ctx.lineTo(canvas.width, halfH);
       ctx.stroke();
-
       // Axis tick labels
       ctx.fillStyle = '#64748b';
       ctx.font = '32px -apple-system, BlinkMacSystemFont, sans-serif';
@@ -1148,29 +1256,24 @@
         if (i === 0) continue;
         ctx.fillText(String(i), halfW + i * unit, halfH + 14);
       }
-
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       for (let i = -Math.floor(gridSize / labelStep) * labelStep; i <= gridSize; i += labelStep) {
         if (i === 0) continue;
         ctx.fillText(String(i), halfW - 14, halfH - i * unit);
       }
-
       ctx.fillText('0', halfW - 14, halfH + 26);
       ctx.restore();
     }
-
     function drawCurrentTimeMotionPath() {
       const info = getSelectedCurrentSegmentInfo();
       if (!info || info.seg.movement !== 'swap') return;
-
       ctx.save();
       const swapPos = createSwapPosition(
         { x: info.startX, y: info.startY },
         { x: info.endX, y: info.endY },
         info.arcHeight
       );
-
       ctx.beginPath();
       const samples = 48;
       for (let k = 0; k <= samples; k++) {
@@ -1180,71 +1283,117 @@
         if (k === 0) ctx.moveTo(cx, cy);
         else ctx.lineTo(cx, cy);
       }
-
       ctx.strokeStyle = 'rgba(37, 99, 235, 0.72)';
       ctx.lineWidth = 8;
       ctx.setLineDash([18, 14]);
       ctx.stroke();
       ctx.restore();
     }
-
     function drawSelectedEndpointHandles() {
       if (selectedPointIdx === null || !points[selectedPointIdx]) return;
       const handles = getSelectedPointHandles();
-
       ctx.save();
-
       handles.forEach((h) => {
         const { cx, cy } = worldToCanvas(h.wx, h.wy);
         const isBeingDragged = activeHandleDrag && activeHandleDrag.role === h.role;
         const isHovered = hoveredHandleRole === h.role;
-
+        const big = isBeingDragged || isHovered;
         // Outer halo
         ctx.beginPath();
-        ctx.arc(cx, cy, isBeingDragged || isHovered ? 48 : 30, 0, Math.PI * 2);
+        ctx.arc(cx, cy, big ? 48 : 30, 0, Math.PI * 2);
         ctx.fillStyle = h.role === 'start'
           ? 'rgba(16, 185, 129, 0.28)'
           : 'rgba(37, 99, 235, 0.28)';
         ctx.fill();
-
-        // Main draggable dot (rendered below points visually, still draggable via hit-testing)
+        // Main draggable dot
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, isBeingDragged || isHovered ? 30 : 20, 0, Math.PI * 2);
-        ctx.fillStyle = h.role === 'start' ? (isHovered||isBeingDragged?'#059669':'#10b981') : (isHovered||isBeingDragged?'#1d4ed8':'#2563eb');
-        ctx.shadowColor = h.role==='start'?'#10b981':'#2563eb'; ctx.shadowBlur=isHovered||isBeingDragged?24:0;
+        ctx.arc(cx, cy, big ? 30 : 20, 0, Math.PI * 2);
+        ctx.fillStyle = h.role === 'start' ? (big ? '#059669' : '#10b981') : (big ? '#1d4ed8' : '#2563eb');
+        ctx.shadowColor = h.role === 'start' ? '#10b981' : '#2563eb';
+        ctx.shadowBlur = big ? 24 : 0;
         ctx.fill();
-
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(cx, cy, big ? 30 : 20, 0, Math.PI * 2);
         ctx.lineWidth = 5;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
       });
-
       ctx.restore();
+    }
+    function getHoverP(pt) {
+      return hoverProgress.get(pt) || 0;
+    }
+
+    const latexImageCache = new Map();
+    function getLatexImage(tex, color) {
+      const key = `${color}::${tex}`;
+      if (latexImageCache.has(key)) return latexImageCache.get(key);
+      if (!window.MathJax || !MathJax.tex2svg) return null;
+
+      try {
+        const wrapper = MathJax.tex2svg(tex, { display: false });
+        const svg = wrapper.querySelector('svg');
+        svg.style.color = color;
+
+        const wEx = parseFloat(svg.getAttribute('width')) || 1;
+        const hEx = parseFloat(svg.getAttribute('height')) || 1;
+        const depthEx = -(parseFloat(svg.style.verticalAlign) || 0);
+        const basePx = 100;
+        svg.setAttribute('width', `${wEx * basePx}px`);
+        svg.setAttribute('height', `${hEx * basePx}px`);
+
+        const svgStr = new XMLSerializer().serializeToString(svg);
+        const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+
+        const img = new Image();
+        const entry = { img, loaded: false, wEx, hEx, depthEx };
+        img.onload = () => {
+          entry.loaded = true;
+          renderCanvas();
+        };
+        img.src = url;
+
+        latexImageCache.set(key, entry);
+        return entry;
+      } catch (err) {
+        console.warn('Invalid LaTeX:', tex, err);
+        return null;
+      }
     }
 
     function renderCanvas() {
+      ctx.setLineDash([]);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
       drawGrid();
       // 1. Show the motion path of the currently selected object at the current time
       drawCurrentTimeMotionPath();
-
       const baseFontSize = getFontSize();
       const apparentScale = 5 / getGridSize();
       const renderedFontSize = Math.max(10, baseFontSize * apparentScale);
-
-      // 2. Render all points
+      // 2. Render all points (selected one on top)
       const renderOrder = points
         .map((pt, idx) => ({ pt, idx }))
         .sort((a, b) => (a.idx === selectedPointIdx ? 1 : b.idx === selectedPointIdx ? -1 : 0));
-
-
       renderOrder.forEach(({ pt, idx }) => {
         const isSelected = idx === selectedPointIdx;
         const state = evaluatePointAtTime(pt, currentTime);
         const { cx, cy } = worldToCanvas(state.x, state.y);
         const ringRadius = Math.max(24, renderedFontSize * 0.62);
-
+        const hp = getHoverP(pt);
+        // Hover ring: alpha scales with hover progress so it fades out completely (no leftover mark)
+        if (hp > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringRadius + 5 * hp, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(14, 165, 233, ${(0.1 * hp).toFixed(3)})`;
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = `rgba(14, 165, 233, ${(0.85 * hp).toFixed(3)})`;
+          ctx.stroke();
+          ctx.restore();
+        }
         // Ghost outline when faded out
         if (state.opacity < 0.15) {
           ctx.save();
@@ -1256,17 +1405,14 @@
           ctx.stroke();
           ctx.restore();
         }
-
         ctx.save();
         ctx.globalAlpha = state.opacity;
-
         // Highlight ring and fill for selected point on the grid
         if (isSelected) {
           ctx.fillStyle = 'rgba(37, 99, 235, 0.14)';
           ctx.beginPath();
           ctx.arc(cx, cy, ringRadius + 10, 0, Math.PI * 2);
           ctx.fill();
-
           ctx.strokeStyle = '#2563eb';
           ctx.lineWidth = 7;
           ctx.beginPath();
@@ -1278,20 +1424,79 @@
           ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
           ctx.fill();
         }
+        // Point text label (LaTeX with plain-text fallback)
+        const rawText = (displayModeSelect.value === 'name' ? pt.name : pt.label) || '';
+        const color = isSelected ? '#1d4ed8' : '#0f172a';
+        const alignX = pt.alignX || 'center';
+        const alignY = pt.alignY || 'center';
+        const entry = getLatexImage(rawText, color);
 
-        // Point text label
-        ctx.font = `bold ${renderedFontSize}px Arial, sans-serif`;
-        ctx.fillStyle = isSelected ? '#1d4ed8' : '#0f172a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText((displayModeSelect.value==='name'?pt.name:pt.label) || '', cx, cy);
+        if (entry && entry.loaded) {
+          const exToPx = renderedFontSize * 0.52;
+          const drawW = entry.wEx * exToPx;
+          const drawH = entry.hEx * exToPx;
+
+          let drawX = cx - drawW / 2;
+          if (alignX === 'left') drawX = cx;
+          else if (alignX === 'right') drawX = cx - drawW;
+
+          let drawY;
+          if (alignY === 'top') {
+            drawY = cy;
+          } else if (alignY === 'bottom') {
+            drawY = cy - drawH;
+          } else {
+            // 'center': baseline-aligned so x and x^2 stay vertically level
+            const baselineY = cy + 0.5 * exToPx;
+            drawY = baselineY - (entry.hEx - entry.depthEx) * exToPx;
+          }
+
+          ctx.drawImage(entry.img, drawX, drawY, drawW, drawH);
+        } else {
+          ctx.font = `bold ${renderedFontSize}px Arial, sans-serif`;
+          ctx.fillStyle = color;
+          ctx.textAlign = alignX;
+          ctx.textBaseline = alignY === 'center' ? 'middle' : alignY;
+          ctx.fillText(rawText, cx, cy);
+        }
+
         ctx.restore();
-        const hoverProgress=Math.max(0,Math.min(1,pt.hoverProgress||0));
-        if(hoverProgress>0.005){ctx.save();ctx.globalAlpha=Math.max(.2,hoverProgress);ctx.beginPath();ctx.arc(cx,cy,ringRadius+5*hoverProgress,0,Math.PI*2);ctx.fillStyle='rgba(14,165,233,0.10)';ctx.fill();ctx.strokeStyle='rgba(14,165,233,0.78)';ctx.lineWidth=2+1.5*hoverProgress;ctx.stroke();ctx.restore();}
       });
       drawSelectedEndpointHandles();
     }
-
+    /* --- Hover Animation Loop (time-based easing: quick in, even quicker out) --- */
+    const HOVER_IN_MS = 40;
+    const HOVER_OUT_MS = 24;
+    function hoverTick(now) {
+      hoverRafId = null;
+      const dt = hoverLast ? Math.min(50, Math.max(1, now - hoverLast)) : 16;
+      hoverLast = now;
+      let busy = false;
+      points.forEach((pt) => {
+        const cur = getHoverP(pt);
+        const target = pt === hoveredPoint ? 1 : 0;
+        const tau = target === 1 ? HOVER_IN_MS : HOVER_OUT_MS;
+        let next = cur + (target - cur) * (1 - Math.exp(-dt / tau));
+        if (Math.abs(target - next) < 0.03) next = target;
+        if (next !== cur) hoverProgress.set(pt, next);
+        if (next !== target) busy = true;
+      });
+      renderCanvas();
+      if (busy) {
+        hoverRafId = requestAnimationFrame(hoverTick);
+      } else {
+        hoverLast = 0;
+      }
+    }
+    function ensureHoverLoop() {
+      if (!hoverRafId) hoverRafId = requestAnimationFrame(hoverTick);
+    }
+    function setHoveredPoint(pt, source) {
+      if (hoveredPoint === pt) return;
+      hoveredPoint = pt;
+      hoverSource = pt ? (source || 'canvas') : null;
+      ensureHoverLoop();
+    }
     /* --- Canvas Hit Testing & Handle-Only Dragging --- */
     function getPointerCanvasCoords(e) {
       const rect = canvas.getBoundingClientRect();
@@ -1302,12 +1507,10 @@
         cy: (e.clientY - rect.top) * scaleY
       };
     }
-
     function hitTestSelectedHandles(cx, cy) {
       if (selectedPointIdx === null) return null;
       const handles = getSelectedPointHandles();
       const hitRadius = 48;
-
       // Check in reverse order so 'End' wins over 'Start' if both occupy the exact same spot
       for (let i = handles.length - 1; i >= 0; i--) {
         const h = handles[i];
@@ -1318,14 +1521,39 @@
       }
       return null;
     }
-
+    // Returns the CLOSEST point within hitRadius (not the first match), so tightly packed points resolve reliably.
     function hitTestPoint(cx, cy) {
-      const apparentFontSize=Math.max(10,getFontSize()*(5/getGridSize())),hitRadius=Math.max(40,apparentFontSize*.85);
-      let closest=null,closestDistance=Infinity;
-      points.forEach((pt,idx)=>{const state=evaluatePointAtTime(pt,currentTime),pc=worldToCanvas(state.x,state.y),distance=Math.hypot(pc.cx-cx,pc.cy-cy);if(distance<=hitRadius&&distance<closestDistance){closest=idx;closestDistance=distance;}});
-      return closest;
+      const apparentFontSize = Math.max(10, getFontSize() * (5 / getGridSize()));
+      const hitRadius = Math.max(40, apparentFontSize * 0.85);
+      let bestIdx = null;
+      let bestDist = Infinity;
+      points.forEach((pt, idx) => {
+        const state = evaluatePointAtTime(pt, currentTime);
+        const pc = worldToCanvas(state.x, state.y);
+        const d = Math.hypot(pc.cx - cx, pc.cy - cy);
+        if (d > hitRadius) return;
+        // On an exact tie, prefer the point drawn on top (the selected one)
+        if (d < bestDist || (d === bestDist && idx === selectedPointIdx)) {
+          bestDist = d;
+          bestIdx = idx;
+        }
+      });
+      return bestIdx;
     }
-
+    // Recompute what the pointer is over (also used while time advances under a stationary cursor)
+    function updateCanvasHover(cx, cy) {
+      const hh = hitTestSelectedHandles(cx, cy);
+      const hpIdx = hh ? null : hitTestPoint(cx, cy);
+      const newRole = hh ? hh.role : null;
+      // Hovering a handle must NOT highlight the point (the handle may be far from the point itself)
+      const newPt = hpIdx !== null ? points[hpIdx] : null;
+      const roleChanged = newRole !== hoveredHandleRole;
+      hoveredHandleRole = newRole;
+      if (newPt) setHoveredPoint(newPt, 'canvas');
+      else if (hoverSource !== 'card') setHoveredPoint(null);
+      canvas.style.cursor = hh ? 'grab' : (newPt ? 'pointer' : 'default');
+      return roleChanged;
+    }
     function applySnapping(val) {
       if (!snapToGridCheckbox.checked) {
         return Math.round(val * 100) / 100;
@@ -1334,11 +1562,9 @@
       const snapped = Math.round(val / step) * step;
       return Number(snapped.toFixed(4));
     }
-
     canvas.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
       const { cx, cy } = getPointerCanvasCoords(e);
-
+      lastPointerCanvas = { cx, cy };
       // 1. Check handles of the currently selected point FIRST so overlapping handles win by default
       const hitHandle = hitTestSelectedHandles(cx, cy);
       if (hitHandle && selectedPointIdx !== null) {
@@ -1353,46 +1579,31 @@
         renderCanvas();
         return;
       }
-
       // 2. Otherwise check if another point was clicked to select it
       const hitPtIdx = hitTestPoint(cx, cy);
       if (hitPtIdx !== null) {
         selectPoint(hitPtIdx, { scrollIntoView: true });
         return;
       }
-
       // 3. Deselect when clicking empty canvas space
       if (selectedPointIdx !== null) {
         selectPoint(null);
       }
     });
-
     canvas.addEventListener('pointermove', (e) => {
       const { cx, cy } = getPointerCanvasCoords(e);
+      lastPointerCanvas = { cx, cy };
       const { wx, wy } = canvasToWorld(cx, cy);
       const gridSize = getGridSize();
-
       const rx = Math.max(-gridSize, Math.min(gridSize, applySnapping(wx)));
       const ry = Math.max(-gridSize, Math.min(gridSize, applySnapping(wy)));
       coordsHint.textContent = `Cursor: (${rx}, ${ry})`;
-
       if (!activeHandleDrag) {
-        const hh=hitTestSelectedHandles(cx,cy), hp=hh?null:hitTestPoint(cx,cy);
-        const hi=hh?selectedPointIdx:hp, hr=hh?hh.role:null;
-        if(hi!==hoveredPointIdx||hr!==hoveredHandleRole){hoveredHandleRole=hr;setHoveredPoint(hi);}
-        if (hh) {
-          canvas.style.cursor = 'grab';
-        } else if (hitTestPoint(cx, cy) !== null) {
-          canvas.style.cursor = 'pointer';
-        } else {
-          canvas.style.cursor = 'default';
-        }
+        if (updateCanvasHover(cx, cy)) renderCanvas();
         return;
       }
-
       const pt = points[activeHandleDrag.pointIdx];
       if (!pt) return;
-
       if (activeHandleDrag.target.type === 'start') {
         pt.startX = rx;
         pt.startY = ry;
@@ -1403,11 +1614,9 @@
           seg.moveY = ry;
         }
       }
-
       renderPoints();
       renderCanvas();
     });
-
     function endCanvasDrag(e) {
       if (activeHandleDrag !== null) {
         activeHandleDrag = null;
@@ -1415,22 +1624,22 @@
         if (e && e.pointerId !== undefined) {
           try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
         }
+        if (lastPointerCanvas) updateCanvasHover(lastPointerCanvas.cx, lastPointerCanvas.cy);
         renderCanvas();
       }
     }
-
     canvas.addEventListener('pointerup', endCanvasDrag);
     canvas.addEventListener('pointercancel', endCanvasDrag);
     canvas.addEventListener('pointerleave', () => {
-      hoveredHandleRole=null; setHoveredPoint(null);
-      if (activeHandleDrag === null) {
-        const g = getGridSize();
-        coordsHint.innerHTML = `Grid: [-${g}, ${g}] &times; [-${g}, ${g}]`;
-      }
+      if (activeHandleDrag !== null) return; // pointer capture keeps the drag alive
+      lastPointerCanvas = null;
+      hoveredHandleRole = null;
+      setHoveredPoint(null);
+      canvas.style.cursor = 'default';
+      renderCanvas();
+      resetCoordsHint();
     });
-
-    // Deselect when clicking anything outside a point card or canvas point/handle
-        // Deselect only when clicking outside the canvas, timeline bar, and editor sidebar
+    // Deselect only when clicking outside the canvas, timeline bar, and editor sidebar
     document.addEventListener('pointerdown', (e) => {
       if (selectedPointIdx === null) return;
       if (
@@ -1442,55 +1651,43 @@
       }
       selectPoint(null);
     });
-
-
     /* --- Timeline & Playback Controls --- */
     function getEndTime() {
-      return Math.max(1, parseInt(endTimeInput.value, 10) || 1);
+      return Math.min(20, Math.max(1, parseInt(endTimeInput.value, 10) || 1));
     }
-
     function getCurrentSegmentIndex() {
       const end = getEndTime();
       if (currentTime >= end) return end - 1;
       return Math.max(0, Math.floor(currentTime));
     }
-
     function updateTimelineUI() {
       const end = getEndTime();
       timeSlider.max = end;
       timeSlider.step = '0.01';
       timeSlider.value = currentTime;
-
       const formatted = `${currentTime.toFixed(2)} / ${end}`;
       timeReadout.textContent = formatted;
       canvasTimeBadge.textContent = `Time: ${formatted}`;
-
       const newSegIdx = getCurrentSegmentIndex();
       if (newSegIdx !== lastSegmentIndex) {
         lastSegmentIndex = newSegIdx;
         highlightActiveSections();
       }
-
+      // Points move under a stationary cursor: keep the hover state honest
+      if (lastPointerCanvas && !activeHandleDrag) {
+        updateCanvasHover(lastPointerCanvas.cx, lastPointerCanvas.cy);
+      }
       renderCanvas();
     }
-
     function highlightActiveSections() {
       const activeIdx = getCurrentSegmentIndex();
-      document.querySelectorAll('.init-section').forEach(el => {
-        const isCurrent = activeIdx === 0;
-        el.classList.toggle('active-segment', isCurrent);
-        const badge = el.querySelector('.active-pill');
-        if (badge) badge.style.display = isCurrent ? 'inline-block' : 'none';
-      });
       document.querySelectorAll('.time-segment[data-seg-idx]').forEach(el => {
-        const sIdx = Number(el.dataset.segIdx);
-        const isCurrent = sIdx === activeIdx;
+        const isCurrent = Number(el.dataset.segIdx) === activeIdx;
         el.classList.toggle('active-segment', isCurrent);
-        const badge = el.querySelector('.active-pill');
-        if (badge) badge.style.display = isCurrent ? 'inline-block' : 'none';
+        const pill = el.querySelector('.active-pill');
+        if (pill) pill.style.display = isCurrent ? 'inline-block' : 'none';
       });
     }
-
     function renderTicks() {
       const end = getEndTime();
       timeTicks.innerHTML = '';
@@ -1500,7 +1697,6 @@
         timeTicks.appendChild(span);
       }
     }
-
     function stopPlayback() {
       isPlaying = false;
       lastTimestamp = null;
@@ -1511,7 +1707,6 @@
       playStopBtn.innerHTML = '&#9654; Play';
       playStopBtn.classList.remove('active');
     }
-
     function startPlayback() {
       const end = getEndTime();
       if (currentTime >= end) {
@@ -1523,17 +1718,13 @@
       playStopBtn.classList.add('active');
       rafId = requestAnimationFrame(playbackLoop);
     }
-
     function playbackLoop(now) {
       if (!isPlaying) return;
-      const dt = (now - lastTimestamp) / 1000;
+      const dt = Math.max(0, (now - lastTimestamp) / 1000);
       lastTimestamp = now;
-
       const speed = Math.max(0.01, parseFloat(speedInput.value) || 1);
       const end = getEndTime();
-
       currentTime += dt * speed;
-
       if (currentTime >= end) {
         if (isLooping) {
           currentTime = currentTime % end;
@@ -1544,11 +1735,9 @@
           return;
         }
       }
-
       updateTimelineUI();
       rafId = requestAnimationFrame(playbackLoop);
     }
-
     playStopBtn.addEventListener('click', () => {
       if (isPlaying) {
         stopPlayback();
@@ -1556,43 +1745,37 @@
         startPlayback();
       }
     });
-
     loopBtn.addEventListener('click', () => {
       isLooping = !isLooping;
       loopBtn.classList.toggle('active', isLooping);
     });
-
     timeSlider.addEventListener('pointerdown', () => {
       if (isPlaying) stopPlayback();
     });
-
     timeSlider.addEventListener('input', (e) => {
       if (isPlaying) stopPlayback();
       let val = parseFloat(e.target.value);
       currentTime = Math.min(getEndTime(), Math.max(0, val));
       updateTimelineUI();
     });
-
-
-
     showGridCheckbox.addEventListener('change', () => {
       renderCanvas();
       updateExportCode();
     });
-
     gridSizeInput.addEventListener('input', () => {
-      const g = getGridSize();
-      coordsHint.innerHTML = `Grid: [-${g}, ${g}] &times; [-${g}, ${g}]`;
+      resetCoordsHint();
       renderCanvas();
       updateExportCode();
     });
-
     fontSizeInput.addEventListener('input', () => {
       renderCanvas();
       updateExportCode();
     });
-
-    /* --- Sidebar Point Cards, Accordion & Drag-to-Reorder --- */
+    /* --- Data helpers --- */
+    function isEnabled(pt, si) {
+      const seg = pt.segments[si];
+      return !!(seg && seg.enabled);
+    }
     function syncSegments() {
       const steps = getEndTime();
       points.forEach(pt => {
@@ -1613,8 +1796,8 @@
           pt.segments.length = steps;
         }
       });
+      placeholders = placeholders.filter(ph => ph.si < steps);
     }
-
     function escapeHTML(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -1622,70 +1805,277 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
-
-    function clearDragIndicators() {
-      pointsContainer.querySelectorAll('.point-card').forEach(c => {
-        c.classList.remove('drag-over-top', 'drag-over-bottom', 'dragging-card');
-      });
+    function htmlToEl(html) {
+      const t = document.createElement('template');
+      t.innerHTML = html.trim();
+      return t.content.firstElementChild;
     }
-
     function uniquePointName(value, exceptIdx = -1) {
       const base = String(value || 'Point').trim() || 'Point';
-      const used = new Set(points.filter((_,i)=>i!==exceptIdx).map(p=>String(p.name||'').toLowerCase()));
+      const used = new Set(points.filter((_, i) => i !== exceptIdx).map(p => String(p.name || '').toLowerCase()));
       if (!used.has(base.toLowerCase())) return base;
-      let n=2; while(used.has(`${base} (${n})`.toLowerCase())) n++;
+      let n = 2; while (used.has(`${base} (${n})`.toLowerCase())) n++;
       return `${base} (${n})`;
     }
-    function normalizePoints(){
-      points.forEach((p,i)=>{
-        p.label=String(p.label ?? p.name ?? 'Point'); p.name=uniquePointName(p.name || p.label,i);
-        p.segments=Array.isArray(p.segments)?p.segments:[]; p.isOpen=Boolean(p.isOpen); p.hoverProgress=Number(p.hoverProgress)||0;
-        p.segments.forEach(seg=>{ if(seg.enabled===undefined) seg.enabled=(seg.movement==='swap'||seg.opacityEffect!=='none'); });
-      });
-    }
-    function renderPoints() {
-      normalizePoints(); syncSegments(); pointsContainer.innerHTML='';
-      points.forEach((pt,i)=>{
-        const card=document.createElement('div'); card.className=`point-card${i===selectedPointIdx?' selected-point':''}${pt.isOpen?' is-open':''}`; card.dataset.cardP=i;
-        card.innerHTML=`<div class="point-header" data-toggle-p="${i}"><span class="point-header-main"><span class="drag-handle" title="Drag to reorder">⋮⋮</span><input class="point-select" type="checkbox" aria-label="Select ${escapeHTML(pt.name)}" data-select-point="${i}" ${i===selectedPointIdx?'checked':''}><span class="chevron">›</span><span>${escapeHTML(pt.name)}</span></span><button class="btn-remove" data-remove="${i}">Remove</button></div><div class="point-body"><div class="point-identity-row"><label>Point Name<input type="text" value="${escapeHTML(pt.name)}" data-p="${i}" data-field="name"></label><label>Displayed Label<input type="text" value="${escapeHTML(pt.label)}" data-p="${i}" data-field="label"></label></div><div class="point-init-fields"><label>Start (X, Y)<div class="coord-pair"><input type="number" step="0.5" data-p="${i}" data-field="startX" value="${pt.startX}"><input type="number" step="0.5" data-p="${i}" data-field="startY" value="${pt.startY}"></div></label><label>Initial Opacity<input type="number" min="0" max="1" step="0.1" data-p="${i}" data-field="opacity" value="${pt.opacity}"></label></div></div>`;
-        const h=card.querySelector('.drag-handle'); h.addEventListener('pointerdown',()=>card.draggable=true); h.addEventListener('pointerup',()=>card.draggable=false);
-        card.addEventListener('dragstart',e=>{draggedCardIdx=i;e.dataTransfer.setData('text/plain',String(i));});
-        card.addEventListener('dragover',e=>{if(draggedCardIdx!==null)e.preventDefault();});
-        card.addEventListener('drop',e=>{e.preventDefault();if(draggedCardIdx===null||draggedCardIdx===i)return;const selected=selectedPointIdx===null?null:points[selectedPointIdx];const [v]=points.splice(draggedCardIdx,1);points.splice(i,0,v);selectedPointIdx=selected===null?null:points.indexOf(selected);draggedCardIdx=null;renderPoints();renderCanvas();});
-        card.addEventListener('dragend',()=>{draggedCardIdx=null;card.draggable=false;}); pointsContainer.appendChild(card);
-      });
-      renderAnimations(); updateExportCode();
-    }
-    function renderAnimations(){
-      animationsContainer.innerHTML=''; const active=getCurrentSegmentIndex();
-      for(let si=0;si<getEndTime();si++){
-        const group=document.createElement('section');group.className='time-segment animation-time-group'+(si===active?' active-segment':'');group.dataset.segIdx=si;
-        const selectedHas=selectedPointIdx!==null && points[selectedPointIdx]?.segments[si]?.enabled;
-        group.innerHTML=`<div class="animation-time-header"><strong>Time ${si}–${si+1}${si===active?' · Current':''}</strong><button class="btn add-animation" data-add-seg="${si}" ${selectedHas?'disabled':''}>+ Add Animation</button></div><div class="animation-list" data-list="${si}"></div>`;
-        const l=group.querySelector('.animation-list');
-        points.forEach((pt,p)=>{
-          const seg=pt.segments[si]; if(!seg?.enabled)return;
-          l.insertAdjacentHTML('beforeend',`<details class="time-segment animation-card" data-animation-point="${p}" data-animation-segment="${si}" ${seg.cardOpen?'open':''}><summary class="animation-card-header"><span class="animation-card-title"><span class="chevron">›</span>${escapeHTML(pt.name)}</span><button type="button" class="btn-remove" data-remove-animation="${p}" data-s="${si}">Remove</button></summary><div class="animation-fields"><label>Movement<select data-p="${p}" data-s="${si}" data-field="movement"><option value="none" ${seg.movement!=='swap'?'selected':''}>Disabled</option><option value="swap" ${seg.movement==='swap'?'selected':''}>Swap</option></select></label>${seg.movement==='swap'?`<label>Move to (X, Y)<div class="coord-pair"><input type="number" step="0.5" data-p="${p}" data-s="${si}" data-field="moveX" value="${seg.moveX}"><input type="number" step="0.5" data-p="${p}" data-s="${si}" data-field="moveY" value="${seg.moveY}"></div></label><label>Arc Height<input type="number" step="0.5" data-p="${p}" data-s="${si}" data-field="arcHeight" value="${seg.arcHeight}"></label>`:''}<label>Opacity Effect<select data-p="${p}" data-s="${si}" data-field="opacityEffect"><option value="none" ${seg.opacityEffect==='none'?'selected':''}>Disabled</option><option value="fade in" ${seg.opacityEffect==='fade in'?'selected':''}>Fade in</option><option value="fade out" ${seg.opacityEffect==='fade out'?'selected':''}>Fade out</option></select></label></div></details>`);
+    function normalizePoints() {
+      points.forEach((p, i) => {
+        p.label = String(p.label ?? p.name ?? 'Point');
+        p.name = uniquePointName(p.name || p.label, i);
+        p.startX = Number.isFinite(Number(p.startX)) ? Number(p.startX) : 0;
+        p.startY = Number.isFinite(Number(p.startY)) ? Number(p.startY) : 0;
+        p.opacity = Number.isFinite(Number(p.opacity)) ? Number(p.opacity) : 1;
+        p.alignX = ['left', 'center', 'right'].includes(p.alignX) ? p.alignX : 'center';
+        p.alignY = ['top', 'center', 'bottom'].includes(p.alignY) ? p.alignY : 'center';
+        p.segments = Array.isArray(p.segments) ? p.segments.filter(s => s && typeof s === 'object') : [];
+        // Migration: older saves have no explicit enabled flag; infer it from existing effects
+        p.segments.forEach(seg => {
+          if (typeof seg.enabled !== 'boolean') {
+            seg.enabled = seg.movement === 'swap' || (!!seg.opacityEffect && seg.opacityEffect !== 'none');
+          }
         });
-        pendingAnimations.filter(a=>a.segment===si).forEach(a=>l.insertAdjacentHTML('beforeend',`<details class="time-segment animation-card placeholder-card" open data-placeholder-id="${a.id}"><summary class="animation-card-header"><span class="animation-card-title"><span class="chevron">›</span><select class="animation-select" data-placeholder-select="${a.id}"><option value="">Select a point...</option>${points.map((pt,p)=>({pt,p})).filter(({pt,p})=>!pt.segments[si]?.enabled).map(({pt,p})=>`<option value="${p}">${escapeHTML(pt.name)}</option>`).join('')}</select></span><button type="button" class="btn-remove" data-remove-placeholder="${a.id}">Remove</button></summary></details>`));
-        animationsContainer.appendChild(group);
+      });
+    }
+    // Finds a free integer grid spot (closest to the origin) that no existing point occupies
+    function findFreeSpot() {
+      const g = getGridSize();
+      const occupied = [];
+      points.forEach(pt => {
+        occupied.push({ x: Number(pt.startX) || 0, y: Number(pt.startY) || 0 });
+        const s = evaluatePointAtTime(pt, currentTime);
+        occupied.push({ x: s.x, y: s.y });
+      });
+      const limit = g > 1 ? g - 1 : g;
+      for (const step of [1, 0.5]) {
+        const minDist = step * 0.9;
+        const cands = [];
+        const n = Math.floor(limit / step);
+        for (let ix = -n; ix <= n; ix++) {
+          for (let iy = -n; iy <= n; iy++) {
+            cands.push({ x: ix * step, y: iy * step });
+          }
+        }
+        cands.sort((a, b) => (a.x * a.x + a.y * a.y) - (b.x * b.x + b.y * b.y) || b.y - a.y || a.x - b.x);
+        const free = cands.find(c => occupied.every(o => Math.hypot(o.x - c.x, o.y - c.y) >= minDist));
+        if (free) return free;
+      }
+      return { x: 0, y: 0 };
+    }
+    /* --- Rendering: Points --- */
+    function clearDraggableCards() {
+      pointsContainer.querySelectorAll('.point-card').forEach(c => { c.draggable = false; });
+    }
+    document.addEventListener('pointerup', clearDraggableCards);
+    function renderPoints() {
+      normalizePoints();
+      syncSegments();
+      pointsContainer.innerHTML = '';
+      points.forEach((pt, i) => {
+        const isSel = i === selectedPointIdx;
+        const isOpen = openPoints.has(pt);
+        const card = htmlToEl(`
+          <div class="point-card${isSel ? ' selected-point' : ''}${isOpen ? ' is-open' : ''}" data-card-p="${i}">
+            <div class="point-header" data-toggle-p="${i}">
+              <span class="point-title-wrap">
+                <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+                <input type="checkbox" class="select-checkbox" data-select-p="${i}" title="Select this point" ${isSel ? 'checked' : ''}>
+                <span data-title-p="${i}">${escapeHTML(pt.name)}</span>
+                <span class="chevron">&#9656;</span>
+              </span>
+              <button class="btn-remove" data-remove="${i}">Remove</button>
+            </div>
+            <div class="point-body">
+              <div class="grid-2">
+                <label class="field">Point Name
+                  <input type="text" value="${escapeHTML(pt.name)}" data-p="${i}" data-field="name">
+                </label>
+                <label class="field">Displayed Label
+                  <input type="text" value="${escapeHTML(pt.label)}" data-p="${i}" data-field="label">
+                </label>
+              </div>
+              <label class="field">Start (X, Y)
+                <div class="coord-pair">
+                  <input type="number" step="0.5" data-p="${i}" data-field="startX" value="${pt.startX}">
+                  <input type="number" step="0.5" data-p="${i}" data-field="startY" value="${pt.startY}">
+                </div>
+              </label>
+              <label class="field">Initial Opacity
+                <input type="number" min="0" max="1" step="0.1" data-p="${i}" data-field="opacity" value="${pt.opacity}">
+              </label>
+              <div class="grid-2">
+                <label class="field">Horizontal Align
+                  <select data-p="${i}" data-field="alignX">
+                    <option value="left"${pt.alignX === 'left' ? ' selected' : ''}>Left</option>
+                    <option value="center"${pt.alignX === 'center' ? ' selected' : ''}>Center</option>
+                    <option value="right"${pt.alignX === 'right' ? ' selected' : ''}>Right</option>
+                  </select>
+                </label>
+                <label class="field">Vertical Align
+                  <select data-p="${i}" data-field="alignY">
+                    <option value="top"${pt.alignY === 'top' ? ' selected' : ''}>Top</option>
+                    <option value="center"${pt.alignY === 'center' ? ' selected' : ''}>Center</option>
+                    <option value="bottom"${pt.alignY === 'bottom' ? ' selected' : ''}>Bottom</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>`);
+        const h = card.querySelector('.drag-handle');
+        h.addEventListener('pointerdown', () => { card.draggable = true; });
+        card.addEventListener('dragstart', e => {
+          draggedCardIdx = i;
+          card.classList.add('dragging-card');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(i));
+        });
+        card.addEventListener('dragover', e => {
+          if (draggedCardIdx === null) return;
+          e.preventDefault();
+          card.classList.remove('drag-over-top', 'drag-over-bottom');
+          if (draggedCardIdx !== i) card.classList.add(draggedCardIdx > i ? 'drag-over-top' : 'drag-over-bottom');
+        });
+        card.addEventListener('dragleave', () => card.classList.remove('drag-over-top', 'drag-over-bottom'));
+        card.addEventListener('drop', e => {
+          e.preventDefault();
+          card.classList.remove('drag-over-top', 'drag-over-bottom');
+          if (draggedCardIdx === null || draggedCardIdx === i) return;
+          const selectedObj = selectedPointIdx !== null ? points[selectedPointIdx] : null;
+          const [moved] = points.splice(draggedCardIdx, 1);
+          points.splice(i, 0, moved);
+          selectedPointIdx = selectedObj ? points.indexOf(selectedObj) : null;
+          draggedCardIdx = null;
+          renderPoints();
+          renderCanvas();
+        });
+        card.addEventListener('dragend', () => {
+          draggedCardIdx = null;
+          card.draggable = false;
+          card.classList.remove('dragging-card');
+          pointsContainer.querySelectorAll('.drag-over-top, .drag-over-bottom').forEach(c => c.classList.remove('drag-over-top', 'drag-over-bottom'));
+        });
+        pointsContainer.appendChild(card);
+      });
+      renderAnimations();
+      updateRootCounts();
+      updateExportCode();
+    }
+    /* --- Rendering: Animations (time segments with sticky headers) --- */
+    function buildBoundCard(pt, p, si, seg) {
+      const open = !collapsedAnims.has(seg);
+      const isSelPt = p === selectedPointIdx;
+      const moveFields = seg.movement === 'swap'
+        ? `<label class="field">Move to (X, Y)
+             <div class="coord-pair">
+               <input type="number" step="0.5" data-p="${p}" data-s="${si}" data-field="moveX" value="${seg.moveX}">
+               <input type="number" step="0.5" data-p="${p}" data-s="${si}" data-field="moveY" value="${seg.moveY}">
+             </div>
+           </label>
+           <label class="field">Arc Height
+             <input type="number" step="0.5" data-p="${p}" data-s="${si}" data-field="arcHeight" value="${seg.arcHeight}">
+           </label>`
+        : '';
+      const card = htmlToEl(`
+        <div class="anim-card${open ? ' is-open' : ''}${isSelPt ? ' selected-anim' : ''}" data-anim-key="${p}-${si}">
+          <div class="anim-header" data-anim-toggle data-p="${p}" data-s="${si}">
+            <div class="anim-title-wrap">
+              <span class="anim-name" title="${escapeHTML(pt.name)}">${escapeHTML(pt.name)}</span>
+              <span class="chevron">&#9656;</span>
+            </div>
+            <button class="btn-remove" data-remove-animation="${p}" data-s="${si}">Remove</button>
+          </div>
+          <div class="anim-body">
+            <label class="field">Movement
+              <select data-p="${p}" data-s="${si}" data-field="movement">
+                <option value="none"${seg.movement !== 'swap' ? ' selected' : ''}>Disabled</option>
+                <option value="swap"${seg.movement === 'swap' ? ' selected' : ''}>Swap</option>
+              </select>
+            </label>
+            ${moveFields}
+            <label class="field">Opacity Effect
+              <select data-p="${p}" data-s="${si}" data-field="opacityEffect">
+                <option value="none"${seg.opacityEffect !== 'fade in' && seg.opacityEffect !== 'fade out' ? ' selected' : ''}>Disabled</option>
+                <option value="fade in"${seg.opacityEffect === 'fade in' ? ' selected' : ''}>Fade in</option>
+                <option value="fade out"${seg.opacityEffect === 'fade out' ? ' selected' : ''}>Fade out</option>
+              </select>
+            </label>
+          </div>
+        </div>`);
+      // Bidirectional hover sync: hovering a bound card highlights its point on the canvas
+      card.addEventListener('pointerenter', () => setHoveredPoint(pt, 'card'));
+      card.addEventListener('pointerleave', () => { if (hoveredPoint === pt && hoverSource === 'card') setHoveredPoint(null); });
+      return card;
+    }
+    function buildPlaceholderCard(ph) {
+      const open = !collapsedAnims.has(ph);
+      const opts = points
+        .map((pt, p) => ({ pt, p }))
+        .filter(({ pt }) => !isEnabled(pt, ph.si))
+        .map(({ pt, p }) => `<option value="${p}">${escapeHTML(pt.name)}</option>`)
+        .join('');
+      // Placeholders intentionally get NO pointerenter/pointerleave hover sync.
+      return htmlToEl(`
+        <div class="anim-card placeholder${open ? ' is-open' : ''}" data-ph-key="${ph.id}">
+          <div class="anim-header" data-ph-toggle="${ph.id}">
+            <div class="anim-title-wrap">
+              <select class="ph-select" data-ph-select="${ph.id}">
+                <option value="">Select a point...</option>
+                ${opts}
+              </select>
+              <span class="chevron">&#9656;</span>
+            </div>
+            <button class="btn-remove" data-remove-ph="${ph.id}">Remove</button>
+          </div>
+          <div class="anim-body">
+            <div class="hint">Pick a point to bind this animation to it.</div>
+          </div>
+        </div>`);
+    }
+    function renderAnimations() {
+      // Cards that get destroyed never fire pointerleave; don't let a card-sourced hover get stuck
+      if (hoverSource === 'card') setHoveredPoint(null);
+      animationsContainer.innerHTML = '';
+      const steps = getEndTime();
+      const active = getCurrentSegmentIndex();
+      for (let si = 0; si < steps; si++) {
+        const hasSelected = selectedPointIdx !== null && points[selectedPointIdx];
+        const selectedAnimated = hasSelected && isEnabled(points[selectedPointIdx], si);
+        const unanimatedCount = points.filter(pt => !isEnabled(pt, si)).length;
+        const addDisabled = hasSelected ? selectedAnimated : unanimatedCount === 0;
+        const addTitle = hasSelected
+          ? (selectedAnimated ? 'Selected point already has an animation in this interval' : 'Add an animation for the selected point')
+          : (unanimatedCount === 0 ? 'Every point is already animated in this interval' : 'Add an unassigned animation to pick a point');
+        const segEl = htmlToEl(`
+          <div class="time-segment${si === active ? ' active-segment' : ''}" data-seg-idx="${si}">
+            <div class="segment-sticky-header">
+              <span class="segment-label">Time ${si}–${si + 1}
+                <span class="active-pill" style="display:${si === active ? 'inline-block' : 'none'}">Current</span>
+              </span>
+              <button class="btn btn-small" data-add-seg="${si}" title="${escapeHTML(addTitle)}" ${addDisabled ? 'disabled' : ''}>+ Add Animation</button>
+            </div>
+            <div class="animation-list"></div>
+          </div>`);
+        const list = segEl.querySelector('.animation-list');
+        points.forEach((pt, p) => {
+          if (!isEnabled(pt, si)) return;
+          list.appendChild(buildBoundCard(pt, p, si, pt.segments[si]));
+        });
+        placeholders
+          .filter(ph => ph.si === si)
+          .forEach(ph => list.appendChild(buildPlaceholderCard(ph)));
+        animationsContainer.appendChild(segEl);
       }
     }
-
     function generateStandaloneJS() {
       const end = getEndTime();
       const speed = Math.max(0.01, parseFloat(speedInput.value) || 1);
       const gridSize = getGridSize();
       const fontSize = getFontSize();
       const apparentFontSize = Math.max(10, fontSize * (5 / gridSize));
-
       return `const endTime = ${end};
 const speed = ${speed};
 const gridSize = ${gridSize};
 const fontSize = ${apparentFontSize};
 const displayMode = ${JSON.stringify(displayModeSelect.value)};
 const pointConfigs = ${JSON.stringify(points, null, 2)};
-
 function createSwapPosition(B, A, h) {
   const dx = B.x - A.x;
   const dy = B.y - A.y;
@@ -1695,13 +2085,11 @@ function createSwapPosition(B, A, h) {
   const sinA = Math.sin(angle);
   const midX = (A.x + B.x) / 2;
   const midY = (A.y + B.y) / 2;
-
   return new ParametricPosition(
     (p) => halfDist * Math.cos(Math.PI * p) * cosA - (-h * Math.sin(Math.PI * p)) * sinA + midX,
     (p) => halfDist * Math.cos(Math.PI * p) * sinA + (-h * Math.sin(Math.PI * p)) * cosA + midY
   );
 }
-
 class ParametricPosition {
   constructor(xFn, yFn) {
     this.xFn = xFn;
@@ -1711,7 +2099,6 @@ class ParametricPosition {
     return { x: this.xFn(p), y: this.yFn(p) };
   }
 }
-
 class Point {
   constructor(config) {
     this.config = config;
@@ -1747,10 +2134,8 @@ class Point {
     ctx.globalAlpha = 1;
   }
 }
-
 const points = pointConfigs.map(cfg => new Point(cfg));`;
     }
-
     function updateExportCode() {
       saveState();
       if (exportFormatSelect.value === 'js') {
@@ -1764,102 +2149,271 @@ const points = pointConfigs.map(cfg => new Point(cfg));`;
         fontSize: getFontSize(),
         showGrid: showGridCheckbox.checked,
         displayMode: displayModeSelect.value,
-        points,
-        pendingAnimations
+        points
       };
       exportOutput.value = JSON.stringify(payload, null, 2);
     }
-
     exportFormatSelect.addEventListener('change', updateExportCode);
-
+    /* --- Reveal helper: scroll a freshly added animation card into view --- */
+    function revealAnimCard(selector) {
+      requestAnimationFrame(() => {
+        const el = animationsContainer.querySelector(selector);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        el.classList.add('flash');
+        setTimeout(() => el.classList.remove('flash'), 1200);
+      });
+    }
+    /* --- Actions: points --- */
     addPointBtn.addEventListener('click', () => {
       const nextNum = points.length + 1;
-      const offset = ((nextNum - 1) % 5) - 2;
-      points.push({
+      const spot = findFreeSpot();
+      const newPt = {
         label: `P${nextNum}`,
         name: uniquePointName(`P${nextNum}`),
-        startX: offset,
-        startY: offset,
+        startX: spot.x,
+        startY: spot.y,
         opacity: 1,
         segments: []
-      });
+      };
+      points.push(newPt);
+      openPoints.add(newPt);
       selectPoint(points.length - 1, { scrollIntoView: true });
     });
-
     pointsContainer.addEventListener('click', (e) => {
-      if (e.target.closest('[data-remove]')) {
-        e.stopPropagation(); const removeIdx=Number(e.target.closest('[data-remove]').dataset.remove);
-        points.splice(removeIdx,1); if(selectedPointIdx===removeIdx)selectedPointIdx=null;else if(selectedPointIdx!==null&&selectedPointIdx>removeIdx)selectedPointIdx--;
-        pendingAnimations=pendingAnimations.filter(a=>a.pointIdx===undefined||a.pointIdx!==removeIdx); renderPoints();renderCanvas();return;
+      // Remove point
+      const rm = e.target.closest('[data-remove]');
+      if (rm) {
+        e.stopPropagation();
+        const removeIdx = Number(rm.dataset.remove);
+        const [removed] = points.splice(removeIdx, 1);
+        if (removed && hoveredPoint === removed) setHoveredPoint(null);
+        if (points.length === 0) {
+          selectedPointIdx = null;
+        } else if (selectedPointIdx === removeIdx) {
+          selectedPointIdx = null;
+        } else if (selectedPointIdx !== null && selectedPointIdx > removeIdx) {
+          selectedPointIdx -= 1;
+        }
+        renderPoints();
+        renderCanvas();
+        return;
       }
-      const checkbox=e.target.closest('[data-select-point]');
-      if(checkbox){e.stopPropagation();const idx=Number(checkbox.dataset.selectPoint);selectPoint(checkbox.checked?idx:null);return;}
-      if(e.target.closest('.drag-handle'))return;
-      const header=e.target.closest('.point-header'); if(header){const idx=Number(header.dataset.toggleP);points[idx].isOpen=!points[idx].isOpen;renderPoints();}
-    });
-    document.querySelector('.sidebar-scroll-area').addEventListener('input', (e) => {
-      const { p, s, field } = e.target.dataset; if (p === undefined || !field) return;
-      const pIdx=Number(p), val=e.target.type==='number'?Number(e.target.value):e.target.value;
-      if(s!==undefined)points[pIdx].segments[Number(s)][field]=val;else points[pIdx][field]=val;
-      updateExportCode();renderCanvas();
-    });
-    document.querySelector('.sidebar-scroll-area').addEventListener('change', (e) => {
-      const {p,s,field}=e.target.dataset;
-      if(e.target.dataset.placeholderSelect!==undefined){
-        const id=e.target.dataset.placeholderSelect, pending=pendingAnimations.find(a=>a.id===id), idx=Number(e.target.value);
-        if(pending&&e.target.value!==''&&points[idx]){const si=pending.segment, pt=points[idx], old=pt.segments[si];pt.segments[si]={...old,enabled:true,movement:'none',opacityEffect:'none',moveX:old.moveX??pt.startX,moveY:old.moveY??pt.startY};pendingAnimations=pendingAnimations.filter(a=>a.id!==id);renderPoints();}return;
+      // Drag handle, checkboxes and inputs are handled elsewhere
+      if (e.target.closest('.drag-handle')) return;
+      if (e.target.closest('input, select, textarea')) return;
+      // Header click toggles expansion ONLY (independent of selection)
+      const header = e.target.closest('[data-toggle-p]');
+      if (header) {
+        const pt = points[Number(header.dataset.toggleP)];
+        if (!pt) return;
+        if (openPoints.has(pt)) openPoints.delete(pt);
+        else openPoints.add(pt);
+        renderPoints();
       }
-      if(p!==undefined&&field==='name'){const idx=Number(p);points[idx].name=uniquePointName(points[idx].name,idx);renderPoints();renderCanvas();return;}
-      if(p!==undefined&&s!==undefined&&(field==='movement'||field==='opacityEffect')){points[Number(p)].segments[Number(s)][field]=e.target.value;renderPoints();renderCanvas();}
     });
-    animationsContainer.addEventListener('toggle',e=>{const card=e.target.closest('[data-animation-point]');if(card){const pt=points[Number(card.dataset.animationPoint)],seg=pt?.segments[Number(card.dataset.animationSegment)];if(seg)seg.cardOpen=card.open;updateExportCode();}},true);
-    animationsContainer.addEventListener('click',e=>{
-      if(e.target.closest('[data-remove-animation],[data-remove-placeholder]'))e.preventDefault();
-      const add=e.target.closest('[data-add-seg]');
-      if(add){const si=Number(add.dataset.addSeg);
-        if(selectedPointIdx!==null){const pt=points[selectedPointIdx],seg=pt.segments[si];if(seg?.enabled)return;pt.segments[si]={...seg,enabled:true,movement:'swap',opacityEffect:'none',moveX:seg.moveX??pt.startX,moveY:seg.moveY??pt.startY};}
-        else pendingAnimations.push({id:`pending-${Date.now()}-${Math.random().toString(36).slice(2)}`,segment:si});
-        renderPoints();return;
+    /* --- Actions: animations --- */
+    function addAnimation(si) {
+      // Context-aware: a selected point gets a bound (completely empty) animation in this interval
+      if (selectedPointIdx !== null && points[selectedPointIdx]) {
+        const p = selectedPointIdx;
+        const pt = points[p];
+        if (isEnabled(pt, si)) return;
+        const startPos = evaluatePointAtTime(pt, si);
+        pt.segments[si] = {
+          movement: 'none',
+          moveX: startPos.x,
+          moveY: startPos.y,
+          arcHeight: 0,
+          opacityEffect: 'none',
+          enabled: true
+        };
+        renderPoints();
+        renderCanvas();
+        revealAnimCard(`[data-anim-key="${p}-${si}"]`);
+        return;
       }
-      const rem=e.target.closest('[data-remove-animation]');if(rem){const p=points[+rem.dataset.removeAnimation],si=+rem.dataset.s;p.segments[si].enabled=false;renderPoints();return;}
-      const remPending=e.target.closest('[data-remove-placeholder]');if(remPending){pendingAnimations=pendingAnimations.filter(a=>a.id!==remPending.dataset.removePlaceholder);renderPoints();}
-    });
-    animationsContainer.addEventListener('pointerenter',e=>{const card=e.target.closest('[data-animation-point]');if(card&&!card.contains(e.relatedTarget))setHoveredPoint(Number(card.dataset.animationPoint));},true);
-    animationsContainer.addEventListener('pointerleave',e=>{const card=e.target.closest('[data-animation-point]');if(card&&!card.contains(e.relatedTarget))setHoveredPoint(null);},true);
-    document.querySelectorAll('[data-open-view]').forEach(btn=>btn.addEventListener('click',()=>showSidebarView(btn.dataset.openView)));
-    document.querySelectorAll('[data-back]').forEach(btn=>btn.addEventListener('click',()=>showSidebarView('root')));
-    function showSidebarView(view){currentSidebarView=view;document.getElementById('sidebarRootView').hidden=view!=='root';document.getElementById('pointsView').hidden=view!=='points';document.getElementById('animationsView').hidden=view!=='animations';}
-    function setHoveredPoint(idx){
-      hoveredPointIdx=idx; if(hoverRafId!==null)return;
-      const animate=()=>{let moving=false;points.forEach((pt,i)=>{const target=i===hoveredPointIdx?1:0;const old=pt.hoverProgress||0;pt.hoverProgress=old+(target-old)*0.22;if(Math.abs(target-pt.hoverProgress)<0.01)pt.hoverProgress=target;else moving=true;});renderCanvas();if(moving)hoverRafId=requestAnimationFrame(animate);else hoverRafId=null;};
-      hoverRafId=requestAnimationFrame(animate);
+      // No selection: insert an unassigned placeholder card with a point dropdown
+      const ph = { id: `ph${++phCounter}`, si };
+      placeholders.push(ph);
+      renderPoints();
+      revealAnimCard(`[data-ph-key="${ph.id}"]`);
     }
+    function bindPlaceholder(id, p) {
+      const ph = placeholders.find(x => x.id === id);
+      const pt = points[p];
+      if (!ph || !pt || isEnabled(pt, ph.si)) return;
+      const startPos = evaluatePointAtTime(pt, ph.si);
+      // New bindings start out completely empty: no movement, no opacity effect
+      pt.segments[ph.si] = {
+        movement: 'none',
+        moveX: startPos.x,
+        moveY: startPos.y,
+        arcHeight: 0,
+        opacityEffect: 'none',
+        enabled: true
+      };
+      placeholders = placeholders.filter(x => x.id !== id);
+      renderPoints();
+      renderCanvas();
+      revealAnimCard(`[data-anim-key="${p}-${ph.si}"]`);
+    }
+    function removeAnimation(p, s) {
+      const pt = points[p];
+      if (!pt || !pt.segments[s]) return;
+      const seg = pt.segments[s];
+      seg.enabled = false;
+      seg.movement = 'none';
+      seg.opacityEffect = 'none';
+      seg.arcHeight = 0;
+      renderPoints();
+      renderCanvas();
+    }
+    animationsContainer.addEventListener('click', (e) => {
+      const add = e.target.closest('[data-add-seg]');
+      if (add) {
+        if (add.disabled) return;
+        addAnimation(Number(add.dataset.addSeg));
+        return;
+      }
+      const rm = e.target.closest('[data-remove-animation]');
+      if (rm) {
+        removeAnimation(Number(rm.dataset.removeAnimation), Number(rm.dataset.s));
+        return;
+      }
+      const rmPh = e.target.closest('[data-remove-ph]');
+      if (rmPh) {
+        placeholders = placeholders.filter(ph => ph.id !== rmPh.dataset.removePh);
+        renderPoints();
+        return;
+      }
+      if (e.target.closest('input, select, textarea')) return;
+      // Collapsible headers: toggle class in place (no re-render)
+      const bound = e.target.closest('[data-anim-toggle]');
+      if (bound) {
+        const seg = points[Number(bound.dataset.p)]?.segments[Number(bound.dataset.s)];
+        if (!seg) return;
+        const card = bound.closest('.anim-card');
+        if (collapsedAnims.has(seg)) collapsedAnims.delete(seg);
+        else collapsedAnims.add(seg);
+        card.classList.toggle('is-open', !collapsedAnims.has(seg));
+        return;
+      }
+      const phTog = e.target.closest('[data-ph-toggle]');
+      if (phTog) {
+        const ph = placeholders.find(x => x.id === phTog.dataset.phToggle);
+        if (!ph) return;
+        const card = phTog.closest('.anim-card');
+        if (collapsedAnims.has(ph)) collapsedAnims.delete(ph);
+        else collapsedAnims.add(ph);
+        card.classList.toggle('is-open', !collapsedAnims.has(ph));
+      }
+    });
+    /* --- Sidebar-wide input/change delegation (points + animations) --- */
+    editorSidebar.addEventListener('input', (e) => {
+      const t = e.target;
+      // Selects are handled on 'change' (they may need a re-render)
+      if (t.tagName === 'SELECT') return;
+      const { p, s, field } = t.dataset;
+      if (p === undefined || !field) return;
+      const pIdx = Number(p);
+      const pt = points[pIdx];
+      if (!pt) return;
+      const val = t.type === 'number' ? (Number.isFinite(t.valueAsNumber) ? t.valueAsNumber : 0) : t.value;
+      if (s !== undefined) {
+        const seg = pt.segments[Number(s)];
+        if (seg) seg[field] = val;
+      } else {
+        pt[field] = val;
+        if (field === 'name') {
+          const titleEl = pointsContainer.querySelector(`[data-title-p="${pIdx}"]`);
+          if (titleEl) titleEl.textContent = val;
+        }
+      }
+      updateExportCode();
+      renderCanvas();
+    });
+    editorSidebar.addEventListener('change', (e) => {
+      const t = e.target;
+      const d = t.dataset;
+      // Single-select checkbox: checking selects this point, unchecking clears selection
+      if (d.selectP !== undefined) {
+        selectPoint(t.checked ? Number(d.selectP) : null);
+        return;
+      }
+      // Unassigned placeholder: binding a point to it
+      if (d.phSelect !== undefined) {
+        if (t.value === '') return;
+        bindPlaceholder(d.phSelect, Number(t.value));
+        return;
+      }
+      if (d.p === undefined) return;
+      const pIdx = Number(d.p);
+      const pt = points[pIdx];
+      if (!pt) return;
+      if (d.field === 'name' && d.s === undefined) {
+        pt.name = uniquePointName(pt.name, pIdx);
+        renderPoints();
+        renderCanvas();
+        return;
+      }
+      if ((d.field === 'alignX' || d.field === 'alignY') && d.s === undefined) {
+        pt[d.field] = t.value;
+        updateExportCode();
+        renderCanvas();
+        return;
+      }
+      if (d.s !== undefined && (d.field === 'movement' || d.field === 'opacityEffect')) {
+        const si = Number(d.s);
+        const seg = pt.segments[si];
+        if (!seg) return;
+        if (d.field === 'movement') {
+          const wasSwap = seg.movement === 'swap';
+          seg.movement = t.value;
+          // Turning Swap on starts as a no-op (destination = where the point already is); drag the End handle to move it
+          if (t.value === 'swap' && !wasSwap) {
+            const startPos = evaluatePointAtTime(pt, si);
+            seg.moveX = startPos.x;
+            seg.moveY = startPos.y;
+            seg.arcHeight = 0;
+          }
+        } else {
+          seg.opacityEffect = t.value;
+        }
+        renderPoints();
+        renderCanvas();
+      }
+    });
     endTimeInput.addEventListener('change', () => {
       const end = getEndTime();
+      endTimeInput.value = end;
       if (currentTime > end) currentTime = end;
-
+      syncSegments();
       renderTicks();
       updateTimelineUI();
       renderPoints();
     });
-
     speedInput.addEventListener('input', updateExportCode);
-
-    copyBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(exportOutput.value);
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(exportOutput.value);
+      } catch (_) {
+        exportOutput.select();
+        try { document.execCommand('copy'); } catch (_) {}
+      }
       copyBtn.textContent = 'Copied!';
       setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
     });
-
     loadState();
-    points.forEach(pt => { pt.hoverProgress = 0; });
+    normalizePoints();
+    syncSegments();
     snapStepInput.disabled = !snapToGridCheckbox.checked;
-    const initialGrid = getGridSize();
-    coordsHint.innerHTML = `Grid: [-${initialGrid}, ${initialGrid}] &times; [-${initialGrid}, ${initialGrid}]`;
-
+    if (points.length === 0) selectedPointIdx = null;
+    resetCoordsHint();
     renderTicks();
     updateTimelineUI();
     renderPoints();
+    showSidebarView('root');
   </script>
 </body>
 </html>
