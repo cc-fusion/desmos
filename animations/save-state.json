@@ -177,12 +177,12 @@
           "enabled": false
         },
         {
-          "movement": "none",
-          "moveX": -1.5,
+          "movement": "swap",
+          "moveX": -4.2,
           "moveY": 0,
           "arcHeight": 0,
           "opacityEffect": "none",
-          "enabled": false
+          "enabled": true
         },
         {
           "movement": "none",
@@ -308,12 +308,12 @@
           "enabled": false
         },
         {
-          "movement": "none",
-          "moveX": -0.9,
+          "movement": "swap",
+          "moveX": -3.6,
           "moveY": 0,
           "arcHeight": 0,
           "opacityEffect": "none",
-          "enabled": false
+          "enabled": true
         },
         {
           "movement": "none",
@@ -439,12 +439,12 @@
           "enabled": false
         },
         {
-          "movement": "none",
-          "moveX": -0.4,
-          "moveY": 0,
+          "movement": "swap",
+          "moveX": -3,
+          "moveY": 0.3,
           "arcHeight": 0,
           "opacityEffect": "none",
-          "enabled": false
+          "enabled": true
         },
         {
           "movement": "none",
@@ -570,12 +570,12 @@
           "enabled": false
         },
         {
-          "movement": "none",
-          "moveX": 0,
+          "movement": "swap",
+          "moveX": -2.5,
           "moveY": 0,
           "arcHeight": 0,
           "opacityEffect": "none",
-          "enabled": false
+          "enabled": true
         },
         {
           "movement": "none",
@@ -1356,12 +1356,12 @@
           "enabled": false
         },
         {
-          "movement": "none",
-          "moveX": -0.5,
+          "movement": "swap",
+          "moveX": -3,
           "moveY": 0,
           "arcHeight": 0,
           "opacityEffect": "none",
-          "enabled": false
+          "enabled": true
         },
         {
           "movement": "none",
@@ -1618,12 +1618,12 @@
           "enabled": false
         },
         {
-          "movement": "none",
-          "moveX": -0.5,
+          "movement": "swap",
+          "moveX": -3,
           "moveY": -0.3,
           "arcHeight": 0,
           "opacityEffect": "none",
-          "enabled": false
+          "enabled": true
         },
         {
           "movement": "none",
@@ -2356,6 +2356,530 @@
           "movement": "none",
           "moveX": -2.4,
           "moveY": -0.3,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        }
+      ],
+      "alignX": "center",
+      "alignY": "center"
+    },
+    {
+      "label": "\\left(\\frac{b}{2a}\\right)^{2}",
+      "name": "P19",
+      "startX": -0.6,
+      "startY": 0,
+      "opacity": 0,
+      "segments": [
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": -0.6,
+          "moveY": 0,
+          "arcHeight": 0,
+          "opacityEffect": "fade in",
+          "enabled": true
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        }
+      ],
+      "alignX": "center",
+      "alignY": "center"
+    },
+    {
+      "label": "\\left(\\frac{b}{2a}\\right)^{2}",
+      "name": "P20",
+      "startX": 3.5,
+      "startY": 0,
+      "opacity": 1,
+      "segments": [
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        }
+      ],
+      "alignX": "center",
+      "alignY": "center"
+    },
+    {
+      "label": "+",
+      "name": "P21",
+      "startX": -1.9,
+      "startY": 0,
+      "opacity": 0,
+      "segments": [
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": -1.9,
+          "moveY": 0,
+          "arcHeight": 0,
+          "opacityEffect": "fade in",
+          "enabled": true
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 0,
+          "moveY": -1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        }
+      ],
+      "alignX": "center",
+      "alignY": "center"
+    },
+    {
+      "label": "+",
+      "name": "P22",
+      "startX": 2.2,
+      "startY": 0,
+      "opacity": 1,
+      "segments": [
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
+          "arcHeight": 0,
+          "opacityEffect": "none",
+          "enabled": false
+        },
+        {
+          "movement": "none",
+          "moveX": 1,
+          "moveY": 1,
           "arcHeight": 0,
           "opacityEffect": "none",
           "enabled": false
